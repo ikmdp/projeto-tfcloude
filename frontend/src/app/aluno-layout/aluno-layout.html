@@ -2,13 +2,13 @@
   <aside class="lateral">
     <div class="marca">
       <app-logo [tamanho]="48" />
-      <span class="selo">Aluno</span>
+      <span class="selo">{{ rotulo }}</span>
     </div>
 
-    <nav class="menu" aria-label="Menu do aluno">
+    <nav class="menu" aria-label="Menu principal">
       <a
         class="item"
-        routerLink="/aluno"
+        [routerLink]="inicio"
         routerLinkActive="ativo"
         [routerLinkActiveOptions]="{ exact: true }"
         ariaCurrentWhenActive="page"

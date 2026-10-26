@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { Sessao } from '../servicos/sessao';
+import { Auth } from '../servicos/auth';
+import { Sessao, rotaInicial } from '../servicos/sessao';
 import { Logo } from '../logo/logo';
 
 @Component({
@@ -11,12 +12,15 @@ import { Logo } from '../logo/logo';
 })
 export class AlunoLayout {
   private router = inject(Router);
+  private auth = inject(Auth);
   private sessao = inject(Sessao);
 
   nome = this.sessao.primeiroNome;
+  rotulo = this.sessao.usuario?.papel === 'aluno' ? 'Aluno' : 'Visitante';
+  inicio = rotaInicial(this.sessao.usuario?.papel ?? 'visualizador');
 
   sair() {
-    this.sessao.sair();
-    this.router.navigate(['/login']);
+    this.auth.sair();
+    void this.router.navigate(['/login']);
   }
 }

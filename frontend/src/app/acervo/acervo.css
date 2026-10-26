@@ -203,3 +203,23 @@ h1 {
     align-items: flex-start;
   }
 }
+button.arquivo {
+  border: none;
+  font-family: inherit;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+button.arquivo:hover:not(:disabled) {
+  background: rgba(74, 105, 255, 0.24);
+}
+
+button.arquivo:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+button.arquivo:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}

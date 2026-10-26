@@ -17,7 +17,7 @@ import { AdminAcervo } from './ADMIN/admin-acervo/admin-acervo';
 import { AdminAtividades } from './ADMIN/admin-atividades/admin-atividades';
 import { AdminRelatorios } from './ADMIN/admin-relatorios/admin-relatorios';
 import { AdminProfessores } from './ADMIN/admin-professores/admin-professores';
-import { alunoGuard, professorGuard, adminGuard } from './servicos/guardas';
+import { adminGuard, alunoGuard, professorGuard, visualizadorGuard } from './servicos/guardas';
 
 export const routes: Routes = [
   { path: '', component: Home, pathMatch: 'full' },
@@ -26,7 +26,18 @@ export const routes: Routes = [
   { path: 'esqueci-senha', component: EsqueciSenha },
   { path: 'redefinir-senha', component: RedefinirSenha },
 
-  // Área do aluno: só pesquisa no acervo
+  // Link do convite enviado pela coordenação (primeiro acesso de alunos e professores)
+  { path: 'ativar-conta', component: RedefinirSenha, data: { ativacao: true } },
+
+  // Visualizador: qualquer pessoa com conta aberta, só consulta o acervo
+  {
+    path: 'consulta',
+    component: AlunoLayout,
+    canActivate: [visualizadorGuard],
+    children: [{ path: '', component: Acervo }],
+  },
+
+  // Aluno (cadastrado pela coordenação). Nesta parte, só consulta; o resto vem na 2B
   {
     path: 'aluno',
     component: AlunoLayout,
@@ -34,7 +45,7 @@ export const routes: Routes = [
     children: [{ path: '', component: Acervo }],
   },
 
-  // Área do professor: só e-mails cadastrados pela coordenação
+  // Professor (cadastrado pela coordenação)
   {
     path: '',
     component: Layout,
@@ -47,7 +58,7 @@ export const routes: Routes = [
     ],
   },
 
-  // Área da coordenação (admin)
+  // Coordenação (admin)
   {
     path: 'admin',
     component: AdminLayout,
