@@ -1,9 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Auth } from '../servicos/auth';
+import { mensagemErro } from '../servicos/erros';
 import { Logo } from '../logo/logo';
-
-
 
 @Component({
   selector: 'app-esqueci-senha',
@@ -12,9 +12,14 @@ import { Logo } from '../logo/logo';
   styleUrl: './esqueci-senha.css',
 })
 export class EsqueciSenha {
+  private auth = inject(Auth);
+
   email = '';
   tocado = false;
-  enviado = false;
+
+  enviado = signal(false);
+  enviando = signal(false);
+  erroServidor = signal('');
 
   get emailValido(): boolean {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(this.email.trim());
@@ -28,13 +33,20 @@ export class EsqueciSenha {
     this.tocado = true;
   }
 
-  enviar() {
+  async enviar() {
     this.tocado = true;
-    if (!this.emailValido) return;
+    if (!this.emailValido || this.enviando()) return;
 
-    console.log('Pedido de recuperação para:', this.email.trim());
-    // Na Parte 2 chamamos o backend aqui
+    this.erroServidor.set('');
+    this.enviando.set(true);
 
-    this.enviado = true;
+    try {
+      await this.auth.esqueciSenha(this.email);
+      this.enviado.set(true);
+    } catch (erro) {
+      this.erroServidor.set(mensagemErro(erro));
+    } finally {
+      this.enviando.set(false);
+    }
   }
 }

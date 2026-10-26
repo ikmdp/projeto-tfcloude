@@ -4,22 +4,37 @@
       <app-logo [tamanho]="56" [empilhado]="true" />
     </header>
 
-    @if (!token) {
+    @if (!tokenValido) {
       <h2>Link inválido</h2>
       <p class="mensagem" role="alert">
-        Este link não é válido ou já expirou. Peça um novo link para continuar.
+        @if (ativacao) {
+          Este link de ativação não é válido ou já expirou. Peça à coordenação para reenviar o convite.
+        } @else {
+          Este link não é válido ou já expirou. Peça um novo link para continuar.
+        }
       </p>
-      <p class="rodape"><a routerLink="/esqueci-senha">Pedir novo link</a></p>
-    } @else if (concluido) {
-      <h2>Senha alterada</h2>
-      <p class="mensagem" role="status">Sua senha foi redefinida. Entre com a nova senha.</p>
-      <a routerLink="/login" class="btn-enviar btn-link">Ir para o login</a>
+      <p class="rodape">
+        @if (ativacao) {
+          <a routerLink="/login">Ir para o login</a>
+        } @else {
+          <a routerLink="/esqueci-senha">Pedir novo link</a>
+        }
+      </p>
+    } @else if (concluido()) {
+      <h2>{{ ativacao ? 'Conta ativada' : 'Senha alterada' }}</h2>
+      <p class="mensagem" role="status">
+        {{ ativacao ? 'Sua conta está ativa' : 'Sua senha foi redefinida' }} e você já está conectado(a).
+      </p>
+      <a [routerLink]="destino" class="btn-enviar btn-link">Entrar no sistema</a>
     } @else {
-      <h2>Crie uma nova senha</h2>
-      <p class="descricao">Escolha uma senha com pelo menos 8 caracteres.</p>
+      <h2>{{ ativacao ? 'Crie sua senha' : 'Crie uma nova senha' }}</h2>
+      <p class="descricao">
+        {{ ativacao ? 'Bem-vindo(a)! Escolha uma senha para acessar o sistema.' : 'Escolha uma senha nova para a sua conta.' }}
+        Use de 8 a 72 caracteres.
+      </p>
 
-      <form (ngSubmit)="salvar()">
-        <label for="senha">Nova senha</label>
+      <form (ngSubmit)="salvar()" novalidate>
+        <label for="senha">{{ ativacao ? 'Senha' : 'Nova senha' }}</label>
         <div class="campo-senha">
           <input
             id="senha"
@@ -48,7 +63,7 @@
           <p class="erro" role="alert">{{ erroSenha }}</p>
         }
 
-        <label for="confirmar">Confirmar nova senha</label>
+        <label for="confirmar">Confirmar senha</label>
         <div class="campo-senha">
           <input
             id="confirmar"
@@ -77,7 +92,13 @@
           <p class="erro" role="alert">{{ erroConfirmar }}</p>
         }
 
-        <button type="submit" class="btn-enviar">Salvar nova senha</button>
+        @if (erroServidor()) {
+          <p class="erro-geral" role="alert">{{ erroServidor() }}</p>
+        }
+
+        <button type="submit" class="btn-enviar" [disabled]="enviando()">
+          {{ enviando() ? 'Salvando...' : (ativacao ? 'Criar senha e entrar' : 'Salvar nova senha') }}
+        </button>
       </form>
     }
   </section>

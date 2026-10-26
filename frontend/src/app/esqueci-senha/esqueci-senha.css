@@ -180,3 +180,15 @@ input.invalido {
 .rodape a:hover {
   text-decoration: underline;
 }
+.erro-geral {
+  margin: 0 0 16px;
+  font-size: 12px;
+  color: #ff6b6b;
+}
+
+.btn-entrar:disabled,
+.btn-criar:disabled,
+.btn-enviar:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

@@ -7,8 +7,8 @@
     <h2>Acesse sua conta</h2>
     <p class="descricao">Insira suas credenciais institucionais</p>
 
-    <form (ngSubmit)="entrar()">
-      <label for="email">E-mail institucional</label>
+    <form (ngSubmit)="entrar()" novalidate>
+      <label for="email">E-mail</label>
       <input
         id="email"
         name="email"
@@ -49,13 +49,15 @@
         <a routerLink="/esqueci-senha">Esqueci minha senha</a>
       </div>
 
-      @if (erro) {
-        <p class="erro" role="alert">{{ erro }}</p>
+      @if (erro()) {
+        <p class="erro" role="alert">{{ erro() }}</p>
       }
 
-      <button type="submit" class="btn-entrar">Entrar</button>
+      <button type="submit" class="btn-entrar" [disabled]="enviando()">
+        {{ enviando() ? 'Entrando...' : 'Entrar' }}
+      </button>
     </form>
 
-    <p class="rodape">Novo na plataforma? <a routerLink="/cadastro">Criar conta</a></p>
+    <p class="rodape">Só quer consultar o acervo? <a routerLink="/cadastro">Criar conta de visitante</a></p>
   </section>
 </main>

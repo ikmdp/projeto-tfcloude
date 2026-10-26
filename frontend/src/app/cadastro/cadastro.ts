@@ -1,8 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
-import { Sessao } from '../servicos/sessao';
-import { Catalogo } from '../servicos/catalogo';
+import { Router, RouterLink } from '@angular/router';
+import { Auth } from '../servicos/auth';
+import { mensagemErro } from '../servicos/erros';
+import { rotaInicial } from '../servicos/sessao';
 import { Logo } from '../logo/logo';
 
 type Campo = 'nome' | 'email' | 'senha' | 'confirmar';
@@ -14,19 +15,20 @@ type Campo = 'nome' | 'email' | 'senha' | 'confirmar';
   styleUrl: './cadastro.css',
 })
 export class Cadastro {
-  private sessao = inject(Sessao);
-  private catalogo = inject(Catalogo);
+  private router = inject(Router);
+  private auth = inject(Auth);
 
   nome = '';
   email = '';
-  cursos = this.catalogo.listarCursos();
-  curso = this.cursos[0] ?? '';
   senha = '';
   confirmarSenha = '';
 
   mostrarSenha = false;
   mostrarConfirmar = false;
   tentouEnviar = false;
+
+  erroServidor = signal('');
+  enviando = signal(false);
 
   tocados: Record<Campo, boolean> = {
     nome: false,
@@ -45,7 +47,7 @@ export class Cadastro {
   }
 
   get senhaValida(): boolean {
-    return this.senha.length >= 8;
+    return this.senha.length >= 8 && this.senha.length <= 72;
   }
 
   get senhasIguais(): boolean {
@@ -69,7 +71,7 @@ export class Cadastro {
 
   get erroSenha(): string {
     if (!this.deveMostrar('senha')) return '';
-    return this.senhaValida ? '' : 'A senha precisa ter pelo menos 8 caracteres.';
+    return this.senhaValida ? '' : 'A senha precisa ter de 8 a 72 caracteres.';
   }
 
   get erroConfirmar(): string {
@@ -95,17 +97,20 @@ export class Cadastro {
     this.mostrarConfirmar = !this.mostrarConfirmar;
   }
 
-  criarConta() {
+  async criarConta() {
     this.tentouEnviar = true;
+    if (!this.formularioValido || this.enviando()) return;
 
-    if (!this.formularioValido) {
-      return;
+    this.erroServidor.set('');
+    this.enviando.set(true);
+
+    try {
+      const usuario = await this.auth.cadastrar(this.nome.trim(), this.email, this.senha);
+      await this.router.navigate([rotaInicial(usuario.papel)]);
+    } catch (erro) {
+      this.erroServidor.set(mensagemErro(erro));
+    } finally {
+      this.enviando.set(false);
     }
-
-    // Guarda o nome para o painel mostrar depois do login (provisório, sem backend)
-    this.sessao.registrarNome(this.email, this.nome);
-
-    console.log('Cadastro:', this.nome, this.email, this.curso);
-    // Na Parte 2 ligamos isso ao backend
   }
 }

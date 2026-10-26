@@ -186,3 +186,24 @@ input.invalido {
   font-size: 12px;
   color: #ff6b6b;
 }
+.erro-geral {
+  margin: 0 0 16px;
+  font-size: 12px;
+  color: #ff6b6b;
+}
+
+.btn-entrar:disabled,
+.btn-criar:disabled,
+.btn-enviar:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.aviso-conta {
+  margin: 0 0 20px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(74, 105, 255, 0.12);
+  color: #c9d3ff;
+  font-size: 12px;
+  line-height: 1.5;
+}

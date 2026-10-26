@@ -1,6 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Auth } from '../servicos/auth';
+import { mensagemErro } from '../servicos/erros';
+import { Sessao, rotaInicial } from '../servicos/sessao';
 import { Logo } from '../logo/logo';
 
 @Component({
@@ -11,21 +14,31 @@ import { Logo } from '../logo/logo';
 })
 export class RedefinirSenha {
   private rota = inject(ActivatedRoute);
+  private router = inject(Router);
+  private auth = inject(Auth);
+  private sessao = inject(Sessao);
 
-  token = this.rota.snapshot.queryParamMap.get('token') ?? '';
+  /** true na rota /ativar-conta (primeiro acesso); false em /redefinir-senha. */
+  readonly ativacao = this.rota.snapshot.data['ativacao'] === true;
+
+  private readonly token = this.rota.snapshot.queryParamMap.get('token') ?? '';
+  readonly tokenValido = /^[a-f0-9]{64}$/.test(this.token);
 
   senha = '';
   confirmarSenha = '';
   mostrarSenha = false;
   mostrarConfirmar = false;
   tentouEnviar = false;
-  concluido = false;
-
   tocadoSenha = false;
   tocadoConfirmar = false;
 
+  concluido = signal(false);
+  enviando = signal(false);
+  erroServidor = signal('');
+  destino = '/login';
+
   get senhaValida(): boolean {
-    return this.senha.length >= 8;
+    return this.senha.length >= 8 && this.senha.length <= 72;
   }
 
   get senhasIguais(): boolean {
@@ -34,7 +47,7 @@ export class RedefinirSenha {
 
   get erroSenha(): string {
     const mostrar = this.tocadoSenha || this.tentouEnviar;
-    return mostrar && !this.senhaValida ? 'A senha precisa ter pelo menos 8 caracteres.' : '';
+    return mostrar && !this.senhaValida ? 'A senha precisa ter de 8 a 72 caracteres.' : '';
   }
 
   get erroConfirmar(): string {
@@ -50,13 +63,28 @@ export class RedefinirSenha {
     this.mostrarConfirmar = !this.mostrarConfirmar;
   }
 
-  salvar() {
+  async salvar() {
     this.tentouEnviar = true;
-    if (!this.senhaValida || !this.senhasIguais) return;
+    if (!this.senhaValida || !this.senhasIguais || this.enviando()) return;
 
-    console.log('Nova senha definida com o token:', this.token);
-    // Na Parte 2 enviamos { token, senha } para o backend
+    this.erroServidor.set('');
+    this.enviando.set(true);
 
-    this.concluido = true;
+    try {
+      const usuario = await this.auth.definirSenha(this.token, this.senha);
+      this.destino = rotaInicial(this.sessao.usuario?.papel ?? usuario.papel);
+      this.concluido.set(true);
+
+      // Tira o código do endereço da página
+      void this.router.navigate([], {
+        queryParams: { token: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    } catch (erro) {
+      this.erroServidor.set(mensagemErro(erro));
+    } finally {
+      this.enviando.set(false);
+    }
   }
 }

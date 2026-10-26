@@ -1,8 +1,10 @@
-import { Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import { Component, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { Sessao, rotaInicial } from '../servicos/sessao';
+import { Auth } from '../servicos/auth';
+import { mensagemErro } from '../servicos/erros';
+import { rotaInicial } from '../servicos/sessao';
 import { Logo } from '../logo/logo';
 
 const CHAVE_EMAIL = 'tfcloud_email_lembrado';
@@ -16,13 +18,15 @@ const CHAVE_EMAIL = 'tfcloud_email_lembrado';
 export class Login implements OnInit {
   private ehNavegador = isPlatformBrowser(inject(PLATFORM_ID));
   private router = inject(Router);
-  private sessao = inject(Sessao);
+  private auth = inject(Auth);
 
   email = '';
   senha = '';
   lembrar = false;
   mostrarSenha = false;
-  erro = '';
+
+  erro = signal('');
+  enviando = signal(false);
 
   ngOnInit() {
     if (!this.ehNavegador) return;
@@ -42,19 +46,26 @@ export class Login implements OnInit {
     this.mostrarSenha = !this.mostrarSenha;
   }
 
-  entrar() {
+  async entrar() {
+    if (this.enviando()) return;
+
     if (!this.email.trim() || !this.senha) {
-      this.erro = 'Informe seu e-mail e sua senha.';
+      this.erro.set('Informe seu e-mail e sua senha.');
       return;
     }
 
-    this.erro = '';
-    this.salvarOuLimparEmail();
+    this.erro.set('');
+    this.enviando.set(true);
 
-    // Login de mentira: aceita qualquer senha.
-    // Na Parte 2 isso vira uma chamada ao backend, que devolve o papel do usuário.
-    this.sessao.entrar(this.email, this.lembrar);
-        this.router.navigate([rotaInicial(this.sessao.usuario?.papel ?? 'aluno')]);
+    try {
+      const usuario = await this.auth.entrar(this.email, this.senha, this.lembrar);
+      this.salvarOuLimparEmail();
+      await this.router.navigate([rotaInicial(usuario.papel)]);
+    } catch (erro) {
+      this.erro.set(mensagemErro(erro, 'E-mail ou senha incorretos.'));
+    } finally {
+      this.enviando.set(false);
+    }
   }
 
   private salvarOuLimparEmail() {

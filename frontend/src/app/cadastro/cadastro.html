@@ -4,10 +4,15 @@
       <app-logo [tamanho]="56" [empilhado]="true" />
     </header>
 
-    <h2>Crie seu cadastro</h2>
-    <p class="descricao">Registre-se para enviar e consultar TFCs</p>
+    <h2>Crie sua conta de visitante</h2>
+    <p class="descricao">Para consultar o acervo de TFCs</p>
 
-    <form (ngSubmit)="criarConta()">
+    <p class="aviso-conta">
+      Alunos e professores não se cadastram aqui: a coordenação faz o cadastro e envia um convite
+      para o e-mail institucional.
+    </p>
+
+    <form (ngSubmit)="criarConta()" novalidate>
       <label for="nome">Nome completo</label>
       <input
         id="nome"
@@ -24,12 +29,12 @@
         <p class="erro" role="alert">{{ erroNome }}</p>
       }
 
-      <label for="email">E-mail institucional</label>
+      <label for="email">E-mail</label>
       <input
         id="email"
         name="email"
         type="email"
-        placeholder="seu.usuario@etec.sp.gov.br"
+        placeholder="seu.email@exemplo.com"
         [(ngModel)]="email"
         (blur)="marcar('email')"
         [class.invalido]="erroEmail"
@@ -39,18 +44,6 @@
       @if (erroEmail) {
         <p class="erro" role="alert">{{ erroEmail }}</p>
       }
-
-      <label for="curso">Curso</label>
-      <div class="campo-select">
-        <select id="curso" name="curso" [(ngModel)]="curso">
-          @for (c of cursos; track c) {
-            <option [value]="c">{{ c }}</option>
-          }
-        </select>
-        <svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 9l6 6 6-6"></path>
-        </svg>
-      </div>
 
       <label for="senha">Senha</label>
       <div class="campo-senha">
@@ -110,9 +103,15 @@
         <p class="erro" role="alert">{{ erroConfirmar }}</p>
       }
 
-      <button type="submit" class="btn-criar">Criar conta</button>
+      @if (erroServidor()) {
+        <p class="erro-geral" role="alert">{{ erroServidor() }}</p>
+      }
+
+      <button type="submit" class="btn-criar" [disabled]="enviando()">
+        {{ enviando() ? 'Criando...' : 'Criar conta' }}
+      </button>
     </form>
 
-    <p class="rodape">Já possui registro? <a routerLink="/login">Fazer login</a></p>
+    <p class="rodape">Já possui conta? <a routerLink="/login">Fazer login</a></p>
   </section>
 </main>
