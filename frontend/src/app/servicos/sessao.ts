@@ -1,123 +1,132 @@
-import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { EMAIL_ADMIN, Professores } from './professores';
 
-export type Papel = 'aluno' | 'professor' | 'admin';
+export type Papel = 'visualizador' | 'aluno' | 'professor' | 'admin';
 
 export interface UsuarioLogado {
+  id: string;
   nome: string;
   email: string;
   papel: Papel;
+  curso: string | null;
+  turma: string | null;
+  turno: string | null;
 }
 
-const CHAVE_SESSAO = 'tfcloud_sessao';
-const CHAVE_NOMES = 'tfcloud_nomes';
+const CHAVE_TOKEN = 'tfcloud_token';
+const CHAVE_USUARIO = 'tfcloud_usuario';
 
 /** Tela inicial de cada perfil. */
 export function rotaInicial(papel: Papel): string {
-  if (papel === 'admin') return '/admin';
-  if (papel === 'professor') return '/painel';
-  return '/aluno';
+  switch (papel) {
+    case 'admin':
+      return '/admin';
+    case 'professor':
+      return '/painel';
+    case 'aluno':
+      return '/aluno';
+    default:
+      return '/consulta';
+  }
 }
 
 @Injectable({ providedIn: 'root' })
 export class Sessao {
-  private ehNavegador = isPlatformBrowser(inject(PLATFORM_ID));
-  private professores = inject(Professores);
+  private readonly ehNavegador = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly atual = signal<UsuarioLogado | null>(null);
+  private tokenAtual: string | null = null;
 
-  /** Quem está logado agora (ou null). O perfil é conferido a cada leitura. */
+  constructor() {
+    this.restaurar();
+  }
+
+  get token(): string | null {
+    return this.tokenAtual;
+  }
+
   get usuario(): UsuarioLogado | null {
-    if (!this.ehNavegador) return null;
-    try {
-      const texto = localStorage.getItem(CHAVE_SESSAO) ?? sessionStorage.getItem(CHAVE_SESSAO);
-      if (!texto) return null;
-      const salvo = JSON.parse(texto) as UsuarioLogado;
-      return { ...salvo, papel: this.papelDoEmail(salvo.email) };
-    } catch {
-      return null;
-    }
+    return this.atual();
   }
 
-  get ehAdmin(): boolean {
-    return this.usuario?.papel === 'admin';
-  }
-
-  get ehProfessor(): boolean {
-    return this.usuario?.papel === 'professor';
-  }
-
-  /** Só o primeiro nome, para a saudação. */
   get primeiroNome(): string {
-    const nome = this.usuario?.nome.trim() ?? '';
+    const nome = this.atual()?.nome.trim() ?? '';
     return nome.split(/\s+/)[0] ?? '';
   }
 
-  /** Chamado pelo cadastro: lembra o nome completo desse e-mail. */
-  registrarNome(email: string, nome: string) {
-    if (!this.ehNavegador) return;
-    try {
-      const nomes = this.lerNomes();
-      nomes[email.trim().toLowerCase()] = nome.trim();
-      localStorage.setItem(CHAVE_NOMES, JSON.stringify(nomes));
-    } catch {
-      // Armazenamento bloqueado: segue sem lembrar o nome.
-    }
+  get ehAdmin(): boolean {
+    return this.atual()?.papel === 'admin';
   }
 
-  /** Chamado pelo login. "lembrar" decide se a sessão sobrevive ao fechar o navegador. */
-  entrar(email: string, lembrar: boolean) {
+  get ehProfessor(): boolean {
+    return this.atual()?.papel === 'professor';
+  }
+
+  /** Guarda o login. "lembrar" decide se a sessão sobrevive ao fechar o navegador. */
+  iniciar(token: string, usuario: UsuarioLogado, lembrar: boolean) {
+    this.limpar();
+    this.tokenAtual = token;
+    this.atual.set(usuario);
+
     if (!this.ehNavegador) return;
-    const usuario: UsuarioLogado = {
-      email: email.trim().toLowerCase(),
-      nome: this.descobrirNome(email),
-      papel: this.papelDoEmail(email),
-    };
     try {
-      this.sair();
       const armazem = lembrar ? localStorage : sessionStorage;
-      armazem.setItem(CHAVE_SESSAO, JSON.stringify(usuario));
+      armazem.setItem(CHAVE_TOKEN, token);
+      armazem.setItem(CHAVE_USUARIO, JSON.stringify(usuario));
     } catch {
-      // Armazenamento bloqueado: o login não fica salvo.
+      // Armazenamento bloqueado: o login vale só até recarregar a página.
     }
   }
 
-  sair() {
+  /** Atualiza os dados de quem está logado (usado depois de conferir com o servidor). */
+  atualizarUsuario(usuario: UsuarioLogado) {
+    this.atual.set(usuario);
     if (!this.ehNavegador) return;
+
     try {
-      localStorage.removeItem(CHAVE_SESSAO);
-      sessionStorage.removeItem(CHAVE_SESSAO);
+      const armazem = localStorage.getItem(CHAVE_TOKEN) ? localStorage : sessionStorage;
+      armazem.setItem(CHAVE_USUARIO, JSON.stringify(usuario));
     } catch {
       // Ignora.
     }
   }
 
-  // Provisório: no backend, o perfil virá do banco de dados.
-  private papelDoEmail(email: string): Papel {
-    const chave = email.trim().toLowerCase();
-    if (chave === EMAIL_ADMIN) return 'admin';
-    return this.professores.existe(chave) ? 'professor' : 'aluno';
-  }
+  limpar() {
+    this.tokenAtual = null;
+    this.atual.set(null);
+    if (!this.ehNavegador) return;
 
-  private descobrirNome(email: string): string {
-    const chave = email.trim().toLowerCase();
-
-    if (chave === EMAIL_ADMIN) return 'Coordenação';
-
-    const professor = this.professores.obter(chave);
-    if (professor) return professor.nome;
-
-    const salvo = this.lerNomes()[chave];
-    if (salvo) return salvo;
-
-    const parte = chave.split('@')[0].split(/[._-]/)[0];
-    return parte ? parte.charAt(0).toUpperCase() + parte.slice(1) : 'Usuário';
-  }
-
-  private lerNomes(): Record<string, string> {
     try {
-      return JSON.parse(localStorage.getItem(CHAVE_NOMES) ?? '{}');
+      for (const armazem of [localStorage, sessionStorage]) {
+        armazem.removeItem(CHAVE_TOKEN);
+        armazem.removeItem(CHAVE_USUARIO);
+      }
     } catch {
-      return {};
+      // Ignora.
+    }
+  }
+
+  sair() {
+    this.limpar();
+  }
+
+  private restaurar() {
+    if (!this.ehNavegador) return;
+
+    try {
+      for (const armazem of [localStorage, sessionStorage]) {
+        const token = armazem.getItem(CHAVE_TOKEN);
+        const texto = armazem.getItem(CHAVE_USUARIO);
+        if (!token || !texto) continue;
+
+        const usuario = JSON.parse(texto) as UsuarioLogado;
+        if (typeof usuario?.id !== 'string' || typeof usuario?.papel !== 'string') continue;
+
+        this.tokenAtual = token;
+        this.atual.set(usuario);
+        return;
+      }
+    } catch {
+      // Dados corrompidos: começa deslogado.
     }
   }
 }
