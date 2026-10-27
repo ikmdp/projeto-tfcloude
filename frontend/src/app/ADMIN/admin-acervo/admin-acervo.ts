@@ -27,7 +27,9 @@ function normalizar(texto: string): string {
 
 @Component({
   selector: 'app-admin-acervo',
-  imports: [FormsModule, Conversa],
+  imports: [FormsModule, 
+  //  Conversa
+  ],
   templateUrl: './admin-acervo.html',
   styleUrl: './admin-acervo.css',
 })
