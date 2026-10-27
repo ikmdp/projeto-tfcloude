@@ -84,6 +84,7 @@ function paraResumo(e: Envio) {
     orientadorId: e.orientadorId,
     orientador: e.orientadorNome,
     criadoPor: e.criadoPorNome,
+        criadoPorId: e.criadoPorId,
     palavrasChave: e.palavrasChave,
     status: e.status,
     versao: e.versao,

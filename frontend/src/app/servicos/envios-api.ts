@@ -26,6 +26,7 @@ export interface Trabalho {
   orientadorId: string;
   orientador: string;
   criadoPor: string;
+    criadoPorId: string;
   palavrasChave: string[];
   status: StatusTrabalho;
   versao: number;
@@ -133,6 +134,22 @@ export class EnviosApi {
 
   alunosOpcoes(): Promise<AlunoOpcao[]> {
     return firstValueFrom(this.http.get<AlunoOpcao[]>(`${API_URL}/alunos/opcoes`));
+  }
+    /** Trabalhos em que a pessoa é autora, orientadora ou quem enviou. */
+  meus(): Promise<Trabalho[]> {
+    return firstValueFrom(this.http.get<Trabalho[]>(`${API_URL}/envios/meus`));
+  }
+
+  /** Envia um trabalho novo (formulário com o PDF). */
+  criar(dados: FormData): Promise<TrabalhoDetalhe> {
+    return firstValueFrom(this.http.post<TrabalhoDetalhe>(`${API_URL}/envios`, dados));
+  }
+
+  /** Reenvia o trabalho corrigido (formulário com o PDF novo). */
+  reenviar(id: string, dados: FormData): Promise<TrabalhoDetalhe> {
+    return firstValueFrom(
+      this.http.post<TrabalhoDetalhe>(`${API_URL}/envios/${id}/reenviar`, dados),
+    );
   }
 
   async baixar(id: string, nomePadrao: string): Promise<void> {
