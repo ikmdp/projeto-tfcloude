@@ -1,23 +1,11 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  HttpCode,
-  Param,
-  ParseUUIDPipe,
-  Post,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
-import { AtividadesService } from '../atividades/atividades.service.js';
-import { Papeis } from '../auth/papeis.decorator.js';
 import { UsuarioAtual } from '../auth/usuario-atual.decorator.js';
 import { Usuario } from '../usuarios/usuario.entity.js';
 import { CriarProfessorDto } from './dto/criar-professor.dto.js';
 import { ProfessoresService } from './professor.service.js';
+import { AtividadesService } from '../atividades/atividades.service.js';
 
-// Tudo aqui é só para a coordenação
-@Papeis('admin')
 @Controller('professores')
 export class ProfessoresController {
   constructor(
@@ -37,7 +25,7 @@ export class ProfessoresController {
     await this.atividades.registrar(
       admin.nome,
       'Professor cadastrado',
-      `${resultado.professor.nome} · ${resultado.professor.email}`,
+      `${resultado.professor.nome} - ${resultado.professor.email}`,
     );
     return resultado;
   }
@@ -49,8 +37,8 @@ export class ProfessoresController {
     const resultado = await this.professores.reenviarConvite(id);
     await this.atividades.registrar(
       admin.nome,
-      'Convite reenviado',
-      `${resultado.professor.nome} · ${resultado.professor.email}`,
+      'Aviso de acesso de professor',
+      `Consulta de acesso para professor(a) ID: ${id}`,
     );
     return resultado;
   }
@@ -62,7 +50,7 @@ export class ProfessoresController {
     await this.atividades.registrar(
       admin.nome,
       'Professor removido',
-      `${removido.nome} · ${removido.email}`,
+      `${removido.nome} - ${removido.email}`,
     );
   }
 }

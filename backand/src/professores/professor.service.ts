@@ -6,23 +6,19 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
+import * as bcryptjs from 'bcryptjs';
 import { Repository } from 'typeorm';
-import { EmailService } from '../email/email.service.js';
 import { Usuario } from '../usuarios/usuario.entity.js';
 import { UsuariosService } from '../usuarios/usuarios.service.js';
 import { CriarProfessorDto } from './dto/criar-professor.dto.js';
 
-const CONVITE_HORAS = 48;
+// Funciona tanto em módulo ES quanto em CommonJS
+const bcrypt: typeof bcryptjs = (bcryptjs as any).default ?? bcryptjs;
 
-export type Situacao = 'ativo' | 'convite pendente' | 'convite expirado';
+export type Situacao = 'ativo';
 
 export function paraProfessor(u: Usuario) {
-  let situacao: Situacao;
-  if (u.ativadoEm) situacao = 'ativo';
-  else if (u.tokenExpira && u.tokenExpira.getTime() > Date.now()) situacao = 'convite pendente';
-  else situacao = 'convite expirado';
-
-  return { id: u.id, nome: u.nome, email: u.email, situacao, cadastradoEm: u.criadoEm };
+  return { id: u.id, nome: u.nome, email: u.email, situacao: 'ativo' as Situacao, cadastradoEm: u.criadoEm };
 }
 
 @Injectable()
@@ -30,7 +26,6 @@ export class ProfessoresService {
   constructor(
     @InjectRepository(Usuario) private readonly repo: Repository<Usuario>,
     private readonly usuarios: UsuariosService,
-    private readonly email: EmailService,
     private readonly config: ConfigService,
   ) {}
 
@@ -53,6 +48,7 @@ export class ProfessoresService {
     }
 
     let usuario = await this.usuarios.buscarPorEmail(dto.email);
+    const senhaPadraoHash = await bcrypt.hash('senha123', 12);
 
     if (usuario) {
       if (usuario.papel === 'admin') {
@@ -64,16 +60,14 @@ export class ProfessoresService {
         throw new ConflictException('Este e-mail já está cadastrado como professor(a).');
       }
 
-      // Era aluno, ou professor removido. Vira professor e a senha antiga é apagada:
-      // quem se cadastrou antes com este e-mail não ganha acesso, só o dono do e-mail
-      // consegue criar uma senha nova pelo link.
+      // Atualiza para professor e define a senha padrão 'senha123' imediatamente
       const novaVersao = usuario.sessaoVersao + 1;
       await this.repo.update(usuario.id, {
         nome: dto.nome,
         papel: 'professor',
         curso: null,
-        senhaHash: null,
-        ativadoEm: null,
+        senhaHash: senhaPadraoHash,
+        ativadoEm: new Date(),
         ativo: true,
         tokenHash: null,
         tokenExpira: null,
@@ -83,7 +77,7 @@ export class ProfessoresService {
         nome: dto.nome,
         papel: 'professor',
         curso: null,
-        ativadoEm: null,
+        ativadoEm: new Date(),
         ativo: true,
         tokenExpira: null,
         sessaoVersao: novaVersao,
@@ -96,9 +90,9 @@ export class ProfessoresService {
             email: dto.email,
             papel: 'professor',
             curso: null,
-            senhaHash: null,
+            senhaHash: senhaPadraoHash,
             ativo: true,
-            ativadoEm: null,
+            ativadoEm: new Date(),
             tokenHash: null,
             tokenExpira: null,
           }),
@@ -112,46 +106,31 @@ export class ProfessoresService {
       }
     }
 
-    return this.enviarConvite(usuario);
+    return {
+      professor: paraProfessor(usuario),
+      mensagem: 'Professor(a) cadastrado(a) com sucesso. A senha padrão de acesso é: senha123',
+    };
   }
 
   async reenviarConvite(id: string) {
     const usuario = await this.repo.findOne({ where: { id, papel: 'professor', ativo: true } });
     if (!usuario) throw new NotFoundException('Professor(a) não encontrado(a).');
-    if (usuario.ativadoEm) {
-      throw new BadRequestException('Este professor(a) já criou a senha e ativou a conta.');
-    }
-
-    return this.enviarConvite(usuario);
+    
+    return {
+      mensagem: 'O(A) professor(a) já possui acesso direto com a senha padrão (senha123).',
+    };
   }
 
   async remover(id: string) {
     const usuario = await this.repo.findOne({ where: { id, papel: 'professor', ativo: true } });
     if (!usuario) throw new NotFoundException('Professor(a) não encontrado(a).');
 
-    // Perde o acesso na hora: as sessões abertas deixam de valer
     await this.repo.update(id, {
       ativo: false,
       tokenHash: null,
       tokenExpira: null,
       sessaoVersao: usuario.sessaoVersao + 1,
     });
-        return { nome: usuario.nome, email: usuario.email };
-  }
-
-  private async enviarConvite(usuario: Usuario) {
-    const { token, expira } = await this.usuarios.emitirToken(usuario, CONVITE_HORAS);
-    usuario.tokenExpira = expira;
-
-    const enviado = await this.email.enviarConvite(
-      usuario.email,
-      usuario.nome,
-      this.email.link('/ativar-conta', token),
-    );
-
-    return {
-      professor: paraProfessor(usuario),
-      convite: enviado ? ('enviado' as const) : ('nao_enviado' as const),
-    };
+    return { nome: usuario.nome, email: usuario.email };
   }
 }

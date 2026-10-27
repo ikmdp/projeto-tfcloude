@@ -1,3 +1,33 @@
+/* Padrão de links e botões de atalho no tema do projeto */
+a, 
+.atalhos a, 
+.acoes a, 
+[routerLink] {
+  color: var(--cor-primaria, #3b82f6); /* Segue a cor primária oficial do layout */
+  text-decoration: none;
+}
+
+a:hover, 
+.atalhos a:hover, 
+.acoes a:hover {
+  text-decoration: underline;
+  opacity: 0.85;
+}
+
+/* Padrão para as abas (como na Fila de Avaliação) */
+.abas button {
+  background: transparent;
+  border: none;
+  color: var(--texto-secundario, #94a3b8);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.abas button.ativa {
+  color: var(--texto-principal, #ffffff);
+  border-bottom: 2px solid var(--cor-primaria, #3b82f6);
+}
+
 /* Etiquetas coloridas da situação de um trabalho ou de uma conta */
 .etq {
   display: inline-block;

@@ -82,23 +82,26 @@ export class AuthService {
   }
 
   async entrar(dto: LoginDto) {
-    // A senha não vem nas consultas comuns, então pedimos ela de forma explícita
+    // Força explicitamente a busca da senha hash ignorando o select: false da entidade
     const usuario = await this.repo
       .createQueryBuilder('u')
       .addSelect('u.senhaHash')
       .where('u.email = :email', { email: dto.email })
       .getOne();
 
-    const confere = await bcrypt.compare(dto.senha, usuario?.senhaHash ?? HASH_FALSO);
+    // Se o usuário não existe ou não tem senha cadastrada
+    if (!usuario || !usuario.senhaHash) {
+      throw new UnauthorizedException('E-mail ou senha incorretos.');
+    }
 
-    // Mesma mensagem para qualquer falha: não revela se o e-mail existe
-    if (!usuario || !usuario.senhaHash || !usuario.ativo || !confere) {
+    const confere = await bcrypt.compare(dto.senha, usuario.senhaHash);
+
+    if (!usuario.ativo || !confere) {
       throw new UnauthorizedException('E-mail ou senha incorretos.');
     }
 
     return this.criarSessao(usuario, dto.lembrar === true);
   }
-
   /**
    * Responde sempre a mesma coisa, exista o e-mail ou não.
    * O envio acontece em segundo plano, para o tempo de resposta não revelar quem tem conta.
