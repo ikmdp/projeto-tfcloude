@@ -1,14 +1,12 @@
 @if (modoCorrecao) {
-  <p class="secao">CORREÇÃO · VERSÃO {{ versaoAtual + 1 }}</p>
+  <p class="secao">CORREÇÃO</p>
   <h1>Corrigir e reenviar</h1>
-  <p class="subtitulo">
-    Faça os ajustes pedidos e anexe a versão corrigida em PDF.
-  </p>
+  <p class="subtitulo">Faça os ajustes pedidos e anexe a versão corrigida do trabalho em PDF.</p>
 
-  @if (motivoCorrecao) {
+  @if (motivoCorrecao()) {
     <div class="caixa-motivo" role="note">
-      <strong>Correção solicitada</strong>
-      <p>{{ motivoCorrecao }}</p>
+      <strong>Correção pedida pelo professor</strong>
+      <p>{{ motivoCorrecao() }}</p>
     </div>
   }
 } @else {
@@ -16,184 +14,189 @@
   <h1>Enviar Trabalho Final de Curso</h1>
   <p class="subtitulo">
     @if (ehAluno) {
-      Anexe o PDF, escolha o professor orientador e, se for trabalho em grupo, os colegas.
+      Envie o trabalho para o seu professor orientador avaliar.
     } @else {
-      Envie o TFC em nome dos alunos: escolha os autores e o professor orientador.
+      Envie o trabalho em nome dos alunos. Ele segue direto para a coordenação publicar.
     }
   </p>
 }
 
-@if (carregando) {
-  <p class="subtitulo">Carregando…</p>
+@if (erroCarga()) {
+  <p class="erro" role="alert">{{ erroCarga() }}</p>
+  <button type="button" class="btn-enviar" (click)="carregar()">Tentar de novo</button>
 } @else {
-<form class="cartao" (ngSubmit)="enviar()" novalidate>
-  <div
-    class="area-upload"
-    [class.arrastando]="arrastando"
-    [class.invalido]="erroArquivoMostrado"
-    (dragover)="aoArrastar($event)"
-    (dragleave)="aoSairDoArraste($event)"
-    (drop)="aoSoltar($event)"
-  >
-    @if (!arquivo) {
-      <span class="icone-upload" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 19V5"></path>
-          <path d="M5 12l7-7 7 7"></path>
-        </svg>
-      </span>
-      <p class="upload-titulo">
-        {{ modoCorrecao ? 'Arraste a versão corrigida (PDF) aqui' : 'Arraste o arquivo PDF aqui' }}
-      </p>
-      <p class="upload-dica">ou selecione manualmente · máx. 25 MB</p>
-      @if (modoCorrecao && arquivoAnterior) {
-        <p class="upload-dica">Versão anterior: {{ arquivoAnterior }}</p>
-      }
-      <button type="button" class="btn-escolher" (click)="seletor.click()">Escolher arquivo</button>
-    } @else {
-      <div class="arquivo-escolhido">
-        <div class="arquivo-info">
-          <p class="arquivo-nome">{{ arquivo.name }}</p>
-          <p class="upload-dica">{{ formatarTamanho(arquivo.size) }}</p>
-        </div>
-        <button type="button" class="btn-remover" (click)="removerArquivo()">Remover</button>
-      </div>
-    }
-
-    <input
-      #seletor
-      type="file"
-      accept="application/pdf,.pdf"
-      hidden
-      (change)="escolher($event)"
-    />
-  </div>
-  @if (erroArquivoMostrado) {
-    <p class="erro" role="alert">{{ erroArquivoMostrado }}</p>
-  }
-
-  <label for="titulo">Título do trabalho</label>
-  <input
-    id="titulo"
-    name="titulo"
-    type="text"
-    placeholder="Ex: Automação de irrigação com sensores IoT"
-    [(ngModel)]="titulo"
-    (blur)="marcar('titulo')"
-    [class.invalido]="erroTitulo"
-    [attr.aria-invalid]="!!erroTitulo"
-  />
-  @if (erroTitulo) {
-    <p class="erro" role="alert">{{ erroTitulo }}</p>
-  }
-
-  @if (modoCorrecao) {
-    <p class="autores-fixos">Autor(es): <strong>{{ autoresFixos }}</strong></p>
-  } @else {
-    <fieldset class="grupo-alunos">
-      <legend>{{ ehAluno ? 'Colegas do grupo (opcional)' : 'Aluno(s) autor(es) do trabalho' }}</legend>
-
-      @if (ehAluno) {
-        <p class="dica-grupo">Você já entra como autor(a). Adicione só se o trabalho for em grupo.</p>
-      }
-
-      @if (escolhidos.length > 0) {
-        <div class="chips-alunos">
-          @for (a of escolhidos; track a.id) {
-            <span class="tag">
-              {{ a.nome }}
-              <button type="button" (click)="removerAluno(a.id)" [attr.aria-label]="'Remover ' + a.nome">×</button>
-            </span>
-          }
-        </div>
-      }
-
-      @if (vagas > 0) {
-        <div class="campo-select">
-          <select
-            id="novo-aluno"
-            name="novoAluno"
-            [(ngModel)]="novoAlunoId"
-            (ngModelChange)="adicionarAluno()"
-            aria-label="Adicionar aluno"
-            [class.invalido]="erroAlunos"
-          >
-            <option value="">
-              {{ ehAluno ? 'Adicionar colega…' : 'Adicionar aluno…' }}
-            </option>
-            @for (a of disponiveis; track a.id) {
-              <option [value]="a.id">{{ a.nome }}{{ a.turma ? ' · ' + a.turma : '' }}</option>
-            }
-          </select>
-          <svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 9l6 6 6-6"></path>
-          </svg>
-        </div>
-      }
-
-      @if (erroAlunos) {
-        <p class="erro" role="alert">{{ erroAlunos }}</p>
-      }
-    </fieldset>
-  }
-
-  <label for="orientador">Professor orientador(a)</label>
-  <div class="campo-select">
-    <select
-      id="orientador"
-      name="orientador"
-      [(ngModel)]="orientadorId"
-      (blur)="marcar('orientador')"
-      [class.invalido]="erroOrientador"
-      [attr.aria-invalid]="!!erroOrientador"
+  <form class="cartao" (ngSubmit)="enviar()" novalidate>
+    <div
+      class="area-upload"
+      [class.arrastando]="arrastando"
+      [class.invalido]="erroArquivoMostrado"
+      (dragover)="aoArrastar($event)"
+      (dragleave)="aoSairDoArraste($event)"
+      (drop)="aoSoltar($event)"
     >
-      <option value="">Selecione</option>
-      @for (p of orientadores; track p.id) {
-        <option [value]="p.id">{{ p.nome }}</option>
+      @if (!arquivo) {
+        <span class="icone-upload" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 19V5"></path>
+            <path d="M5 12l7-7 7 7"></path>
+          </svg>
+        </span>
+        <p class="upload-titulo">
+          {{ modoCorrecao ? 'Arraste a versão corrigida (PDF) aqui' : 'Arraste o arquivo PDF aqui' }}
+        </p>
+        <p class="upload-dica">ou selecione manualmente · máx. 25 MB</p>
+        <button type="button" class="btn-escolher" (click)="seletor.click()">Escolher arquivo</button>
+      } @else {
+        <div class="arquivo-escolhido">
+          <div class="arquivo-info">
+            <p class="arquivo-nome">{{ arquivo.name }}</p>
+            <p class="upload-dica">{{ formatarTamanho(arquivo.size) }}</p>
+          </div>
+          <button type="button" class="btn-remover" (click)="removerArquivo()">Remover</button>
+        </div>
       }
-    </select>
-    <svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M6 9l6 6 6-6"></path>
-    </svg>
-  </div>
-  @if (erroOrientador) {
-    <p class="erro" role="alert">{{ erroOrientador }}</p>
-  }
 
-  <label for="palavra">Palavras-chave</label>
-  <div class="campo-tags" [class.invalido]="erroPalavras">
-    @for (p of palavras; track p; let i = $index) {
-      <span class="tag">
-        {{ p }}
-        <button type="button" (click)="removerPalavra(i)" [attr.aria-label]="'Remover ' + p">×</button>
-      </span>
+      <input
+        #seletor
+        type="file"
+        accept="application/pdf,.pdf"
+        hidden
+        (change)="escolher($event)"
+      />
+    </div>
+    @if (erroArquivoMostrado) {
+      <p class="erro" role="alert">{{ erroArquivoMostrado }}</p>
     }
+
+    <label for="titulo">Título do trabalho</label>
     <input
-      id="palavra"
-      name="palavra"
+      id="titulo"
+      name="titulo"
       type="text"
-      placeholder="Digite e aperte Enter para adicionar"
-      [(ngModel)]="entradaPalavra"
-      (keydown)="aoTeclarPalavra($event)"
-      (blur)="aoSairDaPalavra()"
+      placeholder="Ex: Automação de irrigação com sensores IoT"
+      [ngModel]="titulo()"
+      (ngModelChange)="titulo.set($event)"
+      (blur)="marcar('titulo')"
+      [class.invalido]="erroTitulo"
+      [attr.aria-invalid]="!!erroTitulo"
     />
-  </div>
-  @if (erroPalavras) {
-    <p class="erro" role="alert">{{ erroPalavras }}</p>
-  }
-
-  <p class="enviado-por">Enviado por: <strong>{{ enviadoPor }}</strong></p>
-
-  @if (erroGeral) {
-    <p class="erro" role="alert">{{ erroGeral }}</p>
-  }
-
-  <button type="submit" class="btn-enviar" [disabled]="enviando">
-    @if (enviando) {
-      Enviando…
-    } @else {
-      {{ modoCorrecao ? 'Reenviar para avaliação' : 'Enviar para avaliação' }}
+    @if (erroTitulo) {
+      <p class="erro" role="alert">{{ erroTitulo }}</p>
     }
-  </button>
-</form>
+
+    @if (modoCorrecao) {
+      <p class="fixo">Autor(es): <strong>{{ autores() }}</strong></p>
+    } @else {
+      <fieldset class="grupo-alunos">
+        <legend>{{ ehAluno ? 'Colegas do grupo (se houver)' : 'Aluno(s) autor(es) do trabalho' }}</legend>
+
+        @if (ehAluno) {
+          <p class="fixo">
+            Você é autor(a) deste trabalho. Curso, turma e turno vêm do seu cadastro:
+            <strong>{{ usuario?.curso }}{{ usuario?.turma ? ' · ' + usuario?.turma : '' }}{{ usuario?.turno ? ' · ' + usuario?.turno : '' }}</strong>.
+          </p>
+        } @else {
+          <p class="fixo">Curso, turma e turno seguem o cadastro do primeiro aluno da lista.</p>
+        }
+
+        @if (escolhidos().length > 0) {
+          <ul class="chips" aria-label="Alunos selecionados">
+            @for (a of escolhidos(); track a.id) {
+              <li class="chip">
+                {{ a.nome }}{{ a.turma ? ' · ' + a.turma : '' }}
+                <button type="button" (click)="removerAluno(a.id)" [attr.aria-label]="'Remover ' + a.nome">×</button>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (escolhidos().length < limite) {
+          <label class="so-leitor" for="add-aluno">Adicionar aluno</label>
+          <div class="campo-select">
+            <select
+              #novoAluno
+              id="add-aluno"
+              [class.invalido]="erroAlunos"
+              (change)="adicionarAluno(novoAluno.value); novoAluno.value = ''"
+              (blur)="marcar('alunos')"
+            >
+              <option value="">{{ ehAluno ? 'Adicionar colega...' : 'Adicionar aluno...' }}</option>
+              @for (a of disponiveis(); track a.id) {
+                <option [value]="a.id">{{ a.nome }}{{ a.turma ? ' · ' + a.turma : '' }}</option>
+              }
+            </select>
+            <svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 9l6 6 6-6"></path>
+            </svg>
+          </div>
+        }
+
+        @if (erroAlunos) {
+          <p class="erro" role="alert">{{ erroAlunos }}</p>
+        }
+      </fieldset>
+    }
+
+    <label for="orientador">Professor orientador(a)</label>
+    <div class="campo-select">
+      <select
+        id="orientador"
+        name="orientador"
+        [ngModel]="orientadorId()"
+        (ngModelChange)="orientadorId.set($event)"
+        (blur)="marcar('orientador')"
+        [class.invalido]="erroOrientador"
+        [attr.aria-invalid]="!!erroOrientador"
+      >
+        <option value="">Selecione</option>
+        @for (o of orientadores(); track o.id) {
+          <option [value]="o.id">{{ o.nome }}</option>
+        }
+      </select>
+      <svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 9l6 6 6-6"></path>
+      </svg>
+    </div>
+    @if (erroOrientador) {
+      <p class="erro" role="alert">{{ erroOrientador }}</p>
+    }
+
+    <label for="palavra">Palavras-chave</label>
+    <div class="campo-tags" [class.invalido]="erroPalavras">
+      @for (p of palavras(); track p; let i = $index) {
+        <span class="tag">
+          {{ p }}
+          <button type="button" (click)="removerPalavra(i)" [attr.aria-label]="'Remover ' + p">×</button>
+        </span>
+      }
+      <input
+        id="palavra"
+        name="palavra"
+        type="text"
+        placeholder="Digite e aperte Enter para adicionar"
+        [(ngModel)]="entradaPalavra"
+        (keydown)="aoTeclarPalavra($event)"
+        (blur)="aoSairDaPalavra()"
+      />
+    </div>
+    @if (erroPalavras) {
+      <p class="erro" role="alert">{{ erroPalavras }}</p>
+    }
+
+    @if (erroServidor()) {
+      <p class="erro-geral" role="alert">{{ erroServidor() }}</p>
+    }
+
+    <button type="submit" class="btn-enviar" [disabled]="enviando() || carregandoListas()">
+      @if (enviando()) {
+        Enviando...
+      } @else if (modoCorrecao) {
+        Reenviar para avaliação
+      } @else if (ehAluno) {
+        Enviar ao professor
+      } @else {
+        Enviar para a coordenação
+      }
+    </button>
+  </form>
 }

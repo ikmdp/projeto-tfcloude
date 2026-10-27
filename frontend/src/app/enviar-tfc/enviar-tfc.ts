@@ -1,16 +1,24 @@
-import { Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import { Component, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Sessao } from '../servicos/sessao';
-import { Opcao, OpcaoAluno, Trabalhos } from '../servicos/trabalhos';
+import { AlunoOpcao, EnviosApi, Opcao } from '../servicos/envios-api';
 import { mensagemErro } from '../servicos/erros';
+import { Sessao, rotaInicial } from '../servicos/sessao';
 
 type Campo = 'titulo' | 'alunos' | 'orientador' | 'palavras';
 
 const TAMANHO_MAXIMO = 25 * 1024 * 1024; // 25 MB
 const MAX_PALAVRAS = 8;
 const MAX_ALUNOS = 6;
+
+/** Tira acentos e maiúsculas: "José" e "jose" contam como iguais. */
+function normalizar(texto: string): string {
+  return texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
 
 @Component({
   selector: 'app-enviar-tfc',
@@ -21,36 +29,42 @@ const MAX_ALUNOS = 6;
 export class EnviarTfc implements OnInit {
   private router = inject(Router);
   private rota = inject(ActivatedRoute);
+  private api = inject(EnviosApi);
   private sessao = inject(Sessao);
-  private trabalhos = inject(Trabalhos);
   private ehNavegador = isPlatformBrowser(inject(PLATFORM_ID));
 
-  // Preenchido só no modo "corrigir e reenviar"
-  idCorrecao: string | null = this.rota.snapshot.paramMap.get('id');
-  motivoCorrecao = '';
-  versaoAtual = 1;
-  arquivoAnterior = '';
-  autoresFixos = '';
+  readonly idCorrecao = this.rota.snapshot.paramMap.get('id');
+  readonly modoCorrecao = this.idCorrecao !== null;
+  readonly usuario = this.sessao.usuario;
+  readonly ehAluno = this.usuario?.papel === 'aluno';
+  readonly inicio = rotaInicial(this.usuario?.papel ?? 'aluno');
+  /** O aluno já é um dos autores, então só escolhe os colegas. */
+  readonly limite = this.ehAluno ? MAX_ALUNOS - 1 : MAX_ALUNOS;
 
-  /** Aluno envia o próprio trabalho; professor envia em nome dos alunos. */
-  readonly ehAluno = this.sessao.usuario?.papel === 'aluno';
-  /** Início das rotas da área de quem está logado. */
-  private readonly base = this.ehAluno ? '/aluno' : '';
-  readonly voltarPara = this.ehAluno ? '/aluno' : '/painel';
+  // Listas vindas do servidor
+  orientadores = signal<Opcao[]>([]);
+  private alunosBase = signal<AlunoOpcao[]>([]);
+  escolhidos = signal<AlunoOpcao[]>([]);
+  disponiveis = computed(() => {
+    const usados = new Set(this.escolhidos().map((a) => a.id));
+    const eu = this.usuario?.id;
+    return this.alunosBase().filter((a) => !usados.has(a.id) && a.id !== eu);
+  });
 
-  carregando = true;
-  enviando = false;
-  erroGeral = '';
+  carregandoListas = signal(true);
+  erroCarga = signal('');
+  enviando = signal(false);
+  erroServidor = signal('');
 
-  orientadores: Opcao[] = [];
-  alunosCadastrados: OpcaoAluno[] = [];
+  // Modo correção
+  motivoCorrecao = signal('');
+  autores = signal('');
 
-  titulo = '';
-  orientadorId = '';
-  escolhidos: OpcaoAluno[] = []; // colegas (aluno) ou autores (professor)
-  novoAlunoId = '';
+  // Campos do formulário
+  titulo = signal('');
+  orientadorId = signal('');
+  palavras = signal<string[]>([]);
   entradaPalavra = '';
-  palavras: string[] = [];
 
   arquivo: File | null = null;
   erroArquivo = '';
@@ -64,112 +78,88 @@ export class EnviarTfc implements OnInit {
     palavras: false,
   };
 
-  get modoCorrecao(): boolean {
-    return this.idCorrecao !== null;
-  }
-
-  get enviadoPor(): string {
-    return this.sessao.usuario?.nome ?? '';
-  }
-
-  /** Quantos colegas ainda cabem no grupo. */
-  get vagas(): number {
-    return (this.ehAluno ? MAX_ALUNOS - 1 : MAX_ALUNOS) - this.escolhidos.length;
-  }
-
-  /** Alunos que ainda podem ser adicionados (sem repetir e sem incluir quem está enviando). */
-  get disponiveis(): OpcaoAluno[] {
-    const eu = this.sessao.usuario?.id;
-    const usados = new Set(this.escolhidos.map((a) => a.id));
-    return this.alunosCadastrados.filter((a) => a.id !== eu && !usados.has(a.id));
-  }
-
   async ngOnInit() {
     if (!this.ehNavegador) return;
+    await this.carregar();
+  }
+
+  async carregar() {
+    this.carregandoListas.set(true);
+    this.erroCarga.set('');
 
     try {
       const [orientadores, alunos] = await Promise.all([
-        this.trabalhos.orientadores(),
-        this.modoCorrecao ? Promise.resolve([]) : this.trabalhos.alunos(),
+        this.api.orientadores(),
+        this.modoCorrecao ? Promise.resolve<AlunoOpcao[]>([]) : this.api.alunosOpcoes(),
       ]);
-      this.orientadores = orientadores;
-      this.alunosCadastrados = alunos;
 
-      if (this.idCorrecao) await this.carregarCorrecao(this.idCorrecao);
-      else this.sugerirOrientador();
+      let lista = orientadores;
+
+      if (this.idCorrecao) {
+        const detalhe = await this.api.detalhe(this.idCorrecao);
+
+        // Só dá para corrigir um trabalho que foi devolvido
+        if (detalhe.status !== 'Correção solicitada') {
+          await this.router.navigate([this.inicio]);
+          return;
+        }
+
+        this.titulo.set(detalhe.titulo);
+        this.palavras.set([...detalhe.palavrasChave]);
+        this.autores.set(detalhe.autor);
+        this.orientadorId.set(detalhe.orientadorId);
+
+        const pedido = [...detalhe.comentarios].reverse().find((c) => c.tipo === 'correcao');
+        this.motivoCorrecao.set(pedido?.texto ?? '');
+
+        // Mantém na lista o orientador que o trabalho já tinha
+        if (!lista.some((o) => o.id === detalhe.orientadorId)) {
+          lista = [...lista, { id: detalhe.orientadorId, nome: detalhe.orientador }];
+        }
+      } else if (this.usuario && lista.some((o) => o.id === this.usuario?.id)) {
+        // Por padrão, quem envia também orienta. Dá para escolher outro professor.
+        this.orientadorId.set(this.usuario.id);
+      }
+
+      this.orientadores.set(lista);
+      this.alunosBase.set(alunos);
     } catch (erro) {
-      this.erroGeral = mensagemErro(erro, 'Não foi possível carregar o formulário.');
+      this.erroCarga.set(mensagemErro(erro, 'Não foi possível carregar o formulário.'));
     } finally {
-      this.carregando = false;
+      this.carregandoListas.set(false);
     }
-  }
-
-  /** Por padrão, quem é professor e envia também orienta. Dá para escolher outro. */
-  private sugerirOrientador() {
-    const eu = this.sessao.usuario;
-    if (eu && this.orientadores.some((o) => o.id === eu.id)) this.orientadorId = eu.id;
-  }
-
-  private async carregarCorrecao(id: string) {
-    let trabalho;
-    try {
-      trabalho = await this.trabalhos.detalhe(id);
-    } catch {
-      await this.router.navigate([this.voltarPara]);
-      return;
-    }
-
-    // Só dá para corrigir o que foi devolvido para correção
-    if (trabalho.status !== 'Correção solicitada') {
-      await this.router.navigate([this.voltarPara]);
-      return;
-    }
-
-    this.titulo = trabalho.titulo;
-    this.palavras = [...trabalho.palavrasChave];
-    this.versaoAtual = trabalho.versao;
-    this.arquivoAnterior = trabalho.arquivo.nome;
-    this.autoresFixos = trabalho.autor;
-
-    // Mantém o orientador que o trabalho já tinha, mesmo que tenha saído da lista
-    this.orientadorId = trabalho.orientadorId;
-    if (!this.orientadores.some((o) => o.id === trabalho.orientadorId)) {
-      this.orientadores = [...this.orientadores, { id: trabalho.orientadorId, nome: trabalho.orientador }];
-    }
-
-    const pedido = [...trabalho.comentarios].reverse().find((c) => c.tipo === 'correcao');
-    this.motivoCorrecao = pedido?.texto ?? '';
   }
 
   // ---------- Alunos ----------
-  adicionarAluno() {
-    const aluno = this.alunosCadastrados.find((a) => a.id === this.novoAlunoId);
-    this.novoAlunoId = '';
-    if (!aluno || this.vagas <= 0) return;
-    this.escolhidos = [...this.escolhidos, aluno];
+  adicionarAluno(id: string) {
+    if (!id || this.escolhidos().length >= this.limite) return;
+
+    const aluno = this.alunosBase().find((a) => a.id === id);
+    if (!aluno) return;
+
+    this.escolhidos.set([...this.escolhidos(), aluno]);
     this.marcar('alunos');
   }
 
   removerAluno(id: string) {
-    this.escolhidos = this.escolhidos.filter((a) => a.id !== id);
+    this.escolhidos.set(this.escolhidos().filter((a) => a.id !== id));
   }
 
   // ---------- Regras ----------
   get tituloValido(): boolean {
-    return this.titulo.trim().length >= 5;
+    return this.titulo().trim().length >= 5;
   }
 
-  /** Aluno: o grupo é opcional. Professor: precisa de pelo menos um aluno autor. */
   get alunosValidos(): boolean {
-    return this.modoCorrecao || this.ehAluno || this.escolhidos.length >= 1;
+    return this.ehAluno || this.modoCorrecao || this.escolhidos().length >= 1;
   }
 
   get orientadorValido(): boolean {
-    return this.orientadorId.length > 0;
+    return !!this.orientadorId();
   }
 
   get palavrasValidas(): boolean {
-    return this.palavras.length >= 1;
+    return this.palavras().length >= 1;
   }
 
   get formularioValido(): boolean {
@@ -185,7 +175,7 @@ export class EnviarTfc implements OnInit {
   // ---------- Mensagens ----------
   get erroTitulo(): string {
     if (!this.deveMostrar('titulo')) return '';
-    return this.tituloValido ? '' : 'Informe o título do trabalho (mínimo de 5 letras).';
+    return this.tituloValido ? '' : 'Informe o título do trabalho.';
   }
 
   get erroAlunos(): string {
@@ -272,9 +262,7 @@ export class EnviarTfc implements OnInit {
   }
 
   formatarTamanho(bytes: number): string {
-    if (bytes < 1024 * 1024) {
-      return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-    }
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
   }
 
@@ -283,8 +271,8 @@ export class EnviarTfc implements OnInit {
     if (evento.key === 'Enter' || evento.key === ',') {
       evento.preventDefault();
       this.adicionarPalavra();
-    } else if (evento.key === 'Backspace' && !this.entradaPalavra && this.palavras.length) {
-      this.palavras.pop();
+    } else if (evento.key === 'Backspace' && !this.entradaPalavra && this.palavras().length) {
+      this.palavras.set(this.palavras().slice(0, -1));
     }
   }
 
@@ -298,44 +286,54 @@ export class EnviarTfc implements OnInit {
     this.entradaPalavra = '';
     if (!texto) return;
 
-    const repetida = this.palavras.some((p) => p.toLowerCase() === texto.toLowerCase());
-    if (repetida || this.palavras.length >= MAX_PALAVRAS) return;
+    const lista = this.palavras();
+    const repetida = lista.some((p) => normalizar(p) === normalizar(texto));
+    if (repetida || lista.length >= MAX_PALAVRAS) return;
 
-    this.palavras.push(texto.slice(0, 40));
+    this.palavras.set([...lista, texto]);
   }
 
   removerPalavra(indice: number) {
-    this.palavras.splice(indice, 1);
+    this.palavras.set(this.palavras().filter((_, i) => i !== indice));
   }
 
   // ---------- Envio ----------
   async enviar() {
-    if (this.enviando) return;
-
     this.adicionarPalavra(); // aproveita o que foi digitado e não confirmado
     this.tentouEnviar = true;
-    this.erroGeral = '';
 
-    if (!this.formularioValido || !this.arquivo) return;
+    if (!this.formularioValido || !this.arquivo || this.enviando()) return;
 
-    this.enviando = true;
+    this.enviando.set(true);
+    this.erroServidor.set('');
+
     try {
-      const dados = {
-        titulo: this.titulo.trim(),
-        orientadorId: this.orientadorId,
-        palavrasChave: [...this.palavras],
-        arquivo: this.arquivo,
-      };
+      const dados = this.montarDados(this.arquivo);
 
-      const salvo = this.idCorrecao
-        ? await this.trabalhos.reenviar(this.idCorrecao, dados)
-        : await this.trabalhos.criar({ ...dados, alunoIds: this.escolhidos.map((a) => a.id) });
-
-      await this.router.navigate([`${this.base}/trabalho`, salvo.id]);
+      if (this.idCorrecao) {
+        await this.api.reenviar(this.idCorrecao, dados);
+      } else {
+        await this.api.criar(dados);
+      }
+      await this.router.navigate([this.inicio]);
     } catch (erro) {
-      this.erroGeral = mensagemErro(erro, 'Não foi possível enviar o trabalho. Tente novamente.');
+      this.erroServidor.set(mensagemErro(erro));
     } finally {
-      this.enviando = false;
+      this.enviando.set(false);
     }
+  }
+
+  private montarDados(arquivo: File): FormData {
+    const dados = new FormData();
+    dados.append('titulo', this.titulo().trim().replace(/\s+/g, ' '));
+    dados.append('orientadorId', this.orientadorId());
+    dados.append('palavrasChave', JSON.stringify(this.palavras()));
+
+    if (!this.modoCorrecao && this.escolhidos().length > 0) {
+      dados.append('alunoIds', JSON.stringify(this.escolhidos().map((a) => a.id)));
+    }
+
+    dados.append('arquivo', arquivo, arquivo.name);
+    return dados;
   }
 }

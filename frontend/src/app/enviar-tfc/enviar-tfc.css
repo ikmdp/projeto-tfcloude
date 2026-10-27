@@ -1,6 +1,6 @@
 :host {
   display: block;
-  max-width: 660px;
+  max-width: 700px;
 }
 
 .secao {
@@ -20,7 +20,16 @@ h1 {
 .subtitulo {
   margin: 0 0 24px;
   font-size: 12px;
-  color: #8e90a3;
+  color: #a3a5b8;
+}
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
 }
 
 .cartao {
@@ -75,7 +84,7 @@ h1 {
 .upload-dica {
   margin: 0;
   font-size: 10px;
-  color: #8e90a3;
+  color: #a3a5b8;
 }
 
 .btn-escolher {
@@ -110,9 +119,9 @@ h1 {
 
 .arquivo-nome {
   margin: 0 0 4px;
+  overflow: hidden;
   font-size: 12px;
   font-weight: 600;
-  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -135,9 +144,11 @@ h1 {
 }
 
 /* ---------- Campos ---------- */
-label {
+label,
+legend {
   display: block;
   margin-bottom: 8px;
+  padding: 0;
   font-size: 12px;
   font-weight: 600;
 }
@@ -167,18 +178,9 @@ select:focus {
   border-color: #4a69ff;
 }
 
-input.invalido {
+input.invalido,
+select.invalido {
   border-color: #ff6b6b;
-}
-
-.linha {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-}
-
-.coluna {
-  min-width: 0;
 }
 
 .campo-select {
@@ -201,8 +203,72 @@ input.invalido {
   position: absolute;
   top: 13px;
   right: 14px;
-  color: #8e90a3;
+  color: #a3a5b8;
   pointer-events: none;
+}
+
+.grupo-alunos {
+  min-width: 0;
+  margin: 0 0 20px;
+  padding: 0;
+  border: none;
+}
+
+.grupo-alunos .campo-select select {
+  margin-bottom: 0;
+}
+
+.fixo {
+  margin: 0 0 14px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: #a3a5b8;
+}
+
+.fixo strong {
+  color: #e4e5ee;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 10px;
+  border-radius: 4px;
+  background: rgba(74, 105, 255, 0.18);
+  color: #9db0ff;
+  font-size: 11px;
+}
+
+.chip button,
+.tag button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.chip button:hover,
+.tag button:hover {
+  background: rgba(255, 255, 255, 0.12);
 }
 
 /* ---------- Palavras-chave ---------- */
@@ -249,61 +315,7 @@ input.invalido {
   font-size: 11px;
 }
 
-.tag button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 16px;
-  height: 16px;
-  border: none;
-  border-radius: 50%;
-  background: transparent;
-  color: inherit;
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.tag button:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-/* ---------- Erros e botão ---------- */
-.erro {
-  margin: -12px 0 20px;
-  font-size: 11px;
-  color: #ff6b6b;
-}
-
-.btn-enviar {
-  height: 40px;
-  margin-top: 8px;
-  padding: 0 24px;
-  border: none;
-  border-radius: 6px;
-  background: #4a69ff;
-  color: #fff;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.btn-enviar:hover {
-  background: #5d79ff;
-}
-
-.btn-enviar:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
-
-@media (max-width: 600px) {
-  .linha {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-}
+/* ---------- Avisos ---------- */
 .caixa-motivo {
   margin-bottom: 20px;
   padding: 14px 16px;
@@ -324,124 +336,52 @@ input.invalido {
   font-size: 12px;
   line-height: 1.6;
   color: #e4e5ee;
-}
-select.invalido {
-  border-color: #ff6b6b;
-}
-.so-leitor {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-.grupo-alunos {
-  min-width: 0;
-  margin: 0 0 20px;
-  padding: 0;
-  border: none;
-}
-
-.grupo-alunos legend {
-  margin-bottom: 8px;
-  padding: 0;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.linha-aluno {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.linha-aluno input[type='text'] {
-  flex: 1;
-  min-width: 0;
-  margin-bottom: 0;
+.erro {
+  margin: -12px 0 20px;
+  font-size: 11px;
+  color: #ff8a8a;
 }
 
 .grupo-alunos .erro {
-  margin: 4px 0 8px;
+  margin: 6px 0 0;
 }
 
-.btn-remover-aluno {
-  flex-shrink: 0;
-  padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+.erro-geral {
+  margin: 0 0 16px;
+  font-size: 12px;
+  color: #ff8a8a;
+}
+
+.btn-enviar {
+  height: 40px;
+  margin-top: 8px;
+  padding: 0 24px;
+  border: none;
   border-radius: 6px;
-  background: transparent;
-  color: #c4c6d4;
+  background: #4a69ff;
+  color: #fff;
   font-family: inherit;
-  font-size: 11px;
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
 }
 
-.btn-remover-aluno:hover {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.4);
-}
-
-.btn-adicionar-aluno {
-  padding: 8px 14px;
-  border: 1px dashed rgba(255, 255, 255, 0.25);
-  border-radius: 6px;
-  background: transparent;
-  color: #9db0ff;
-  font-family: inherit;
-  font-size: 11px;
-  cursor: pointer;
-}
-
-.btn-adicionar-aluno:hover {
-  border-color: #4a69ff;
-  color: #fff;
-}
-
-.btn-remover-aluno:focus-visible,
-.btn-adicionar-aluno:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
-}
-
-.enviado-por {
-  margin: 0 0 12px;
-  font-size: 11px;
-  color: #8e90a3;
-}
-
-.enviado-por strong {
-  color: #e4e5ee;
-  font-weight: 600;
-}
-/* ---------- Grupo de alunos (lista de cadastrados) ---------- */
-.chips-alunos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-
-.dica-grupo {
-  margin: 0 0 10px;
-  font-size: 10px;
-  color: #8e90a3;
-}
-
-.autores-fixos {
-  margin: 0 0 20px;
-  font-size: 11px;
-  color: #8e90a3;
-}
-
-.autores-fixos strong {
-  color: #e4e5ee;
+.btn-enviar:hover:not(:disabled) {
+  background: #5d79ff;
 }
 
 .btn-enviar:disabled {
   opacity: 0.6;
   cursor: wait;
+}
+
+.btn-enviar:focus-visible,
+.btn-escolher:focus-visible,
+.btn-remover:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
