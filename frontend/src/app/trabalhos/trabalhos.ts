@@ -27,7 +27,7 @@ const OBRIGATORIOS: DecisaoTrabalho[] = ['correcao', 'reprovar'];
   selector: 'app-trabalhos',
   imports: [FormsModule, RouterLink, Conversa],
   templateUrl: './trabalhos.html',
-  styleUrls: ['../admin-acervo/admin-acervo.css', './trabalhos.css'],
+  styleUrls: ['./trabalhos.css'],
 })
 export class Trabalhos implements OnInit {
   private api = inject(EnviosApi);
