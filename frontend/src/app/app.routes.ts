@@ -20,6 +20,8 @@ import { AdminAtividades } from './ADMIN/admin-atividades/admin-atividades';
 import { AdminRelatorios } from './ADMIN/admin-relatorios/admin-relatorios';
 import { AdminProfessores } from './ADMIN/admin-professores/admin-professores';
 import { adminGuard, alunoGuard, professorGuard, visualizadorGuard } from './servicos/guardas';
+import { AdminAlunos } from './admin-alunos/admin-alunos';
+
 
 export const routes: Routes = [
   { path: '', component: Home, pathMatch: 'full' },
@@ -77,6 +79,7 @@ export const routes: Routes = [
       { path: 'avaliacao', component: Avaliacao },
       { path: 'acervo', component: Acervo },
       { path: 'gerenciar', component: AdminAcervo },
+      {path: 'alunos', component: AdminAlunos},
       { path: 'professores', component: AdminProfessores },
       { path: 'relatorios', component: AdminRelatorios },
       { path: 'cadastros', component: AdminCadastros },

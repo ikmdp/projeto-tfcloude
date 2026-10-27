@@ -1,7 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Atividade, Atividades } from '../../servicos/atividades';
-import { formatarDataHora } from '../../servicos/formatacao';
+import { Atividade, AtividadesApi } from '../../servicos/admin-api';
+import { formatarDataHora } from '../../servicos/apresentacao';
+import { mensagemErro } from '../../servicos/erros';
 
 const POR_PAGINA = 30;
 
@@ -11,52 +13,69 @@ const POR_PAGINA = 30;
   templateUrl: './admin-atividades.html',
   styleUrl: './admin-atividades.css',
 })
-export class AdminAtividades implements OnInit {
-  private registro = inject(Atividades);
+export class AdminAtividades implements OnInit, OnDestroy {
+  private api = inject(AtividadesApi);
+  private ehNavegador = isPlatformBrowser(inject(PLATFORM_ID));
 
-  todas: Atividade[] = [];
-  acoes: string[] = [];
-  filtradas: Atividade[] = [];
+  itens = signal<Atividade[]>([]);
+  total = signal(0);
+  acoes = signal<string[]>([]);
+  carregando = signal(false);
+  erro = signal('');
+  faltam = computed(() => Math.max(0, this.total() - this.itens().length));
 
-  acaoAtual = '';
   consulta = '';
-  limite = POR_PAGINA;
+  acaoAtual = '';
+  quando = formatarDataHora;
 
-  ngOnInit() {
-    this.todas = this.registro.listar();
-    this.acoes = [...new Set(this.todas.map((a) => a.acao))].sort((a, b) =>
-      a.localeCompare(b, 'pt-BR'),
-    );
-    this.filtrar();
+  private pagina = 1;
+  private pedido = 0;
+  private temporizador: ReturnType<typeof setTimeout> | null = null;
+
+  async ngOnInit() {
+    if (!this.ehNavegador) return;
+    await this.carregar(true);
   }
 
-  get visiveis(): Atividade[] {
-    return this.filtradas.slice(0, this.limite);
+  ngOnDestroy() {
+    if (this.temporizador) clearTimeout(this.temporizador);
   }
 
-  filtrar() {
-    const termo = this.normalizar(this.consulta);
-
-    this.filtradas = this.todas.filter((a) => {
-      if (this.acaoAtual && a.acao !== this.acaoAtual) return false;
-      if (!termo) return true;
-      return this.normalizar(`${a.por} ${a.acao} ${a.detalhe}`).includes(termo);
-    });
-    this.limite = POR_PAGINA;
+  /** Espera a pessoa parar de digitar antes de buscar. */
+  aoDigitar() {
+    if (this.temporizador) clearTimeout(this.temporizador);
+    this.temporizador = setTimeout(() => void this.carregar(true), 300);
   }
 
-  mostrarMais() {
-    this.limite += POR_PAGINA;
+  aoFiltrar() {
+    void this.carregar(true);
   }
 
-  quando(iso: string): string {
-    return formatarDataHora(iso);
+  async mostrarMais() {
+    this.pagina += 1;
+    await this.carregar(false);
   }
 
-  private normalizar(texto: string): string {
-    return texto
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase();
+  async carregar(reiniciar: boolean) {
+    if (reiniciar) this.pagina = 1;
+
+    const meu = ++this.pedido;
+    this.carregando.set(true);
+    this.erro.set('');
+
+    try {
+      const resposta = await this.api.listar(this.consulta, this.acaoAtual, this.pagina, POR_PAGINA);
+      if (meu !== this.pedido) return;
+
+      this.itens.set(reiniciar ? resposta.itens : [...this.itens(), ...resposta.itens]);
+      this.total.set(resposta.total);
+      this.acoes.set(resposta.acoes);
+    } catch (erro) {
+      if (meu !== this.pedido) return;
+      if (!reiniciar) this.pagina -= 1;
+      this.erro.set(mensagemErro(erro, 'Não foi possível carregar o registro.'));
+    } finally {
+      if (meu === this.pedido) this.carregando.set(false);
+    }
   }
 }

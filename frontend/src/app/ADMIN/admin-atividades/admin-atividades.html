@@ -1,7 +1,8 @@
 <p class="secao">COORDENAÇÃO</p>
 <h1>Registro de atividades</h1>
 <p class="subtitulo">
-  Quem fez o quê e quando: envios, avaliações, edições, remoções e cadastros. Guarda as últimas 500 ações.
+  Quem fez o quê e quando: envios, avaliações, publicações, edições e cadastros. O registro é feito
+  pelo servidor e guarda as últimas 5.000 ações.
 </p>
 
 <div class="filtros" role="search">
@@ -11,17 +12,18 @@
       id="busca"
       type="search"
       placeholder="Buscar por pessoa, ação ou trabalho..."
-      [ngModel]="consulta"
-      (ngModelChange)="consulta = $event; filtrar()"
+      [(ngModel)]="consulta"
+      name="consulta"
+      (input)="aoDigitar()"
       autocomplete="off"
     />
   </div>
 
   <div class="campo-select">
     <label class="so-leitor" for="acao">Filtrar por ação</label>
-    <select id="acao" [ngModel]="acaoAtual" (ngModelChange)="acaoAtual = $event; filtrar()">
+    <select id="acao" name="acaoAtual" [(ngModel)]="acaoAtual" (ngModelChange)="aoFiltrar()">
       <option value="">Todas as ações</option>
-      @for (a of acoes; track a) {
+      @for (a of acoes(); track a) {
         <option [value]="a">{{ a }}</option>
       }
     </select>
@@ -32,23 +34,25 @@
 </div>
 
 <p class="contagem" aria-live="polite">
-  {{ filtradas.length }} {{ filtradas.length === 1 ? 'atividade' : 'atividades' }}
+  {{ total() }} {{ total() === 1 ? 'atividade' : 'atividades' }}
 </p>
 
 <section class="cartao">
-  @if (todas.length === 0) {
+  @if (erro()) {
     <div class="vazio">
-      <p>Nenhuma atividade registrada ainda.</p>
-      <p class="dica">Envios, avaliações e cadastros aparecem aqui assim que acontecem.</p>
+      <p>{{ erro() }}</p>
+      <button type="button" class="btn-mais" (click)="carregar(true)">Tentar de novo</button>
     </div>
-  } @else if (filtradas.length === 0) {
+  } @else if (carregando() && itens().length === 0) {
+    <div class="vazio"><p>Carregando...</p></div>
+  } @else if (itens().length === 0) {
     <div class="vazio">
       <p>Nenhuma atividade encontrada.</p>
-      <p class="dica">Tente outro termo ou outra ação.</p>
+      <p class="dica">Envios, avaliações e cadastros aparecem aqui assim que acontecem.</p>
     </div>
   } @else {
     <ul class="lista">
-      @for (a of visiveis; track a.id) {
+      @for (a of itens(); track a.id) {
         <li class="atividade">
           <div class="info">
             <p class="acao">{{ a.acao }}</p>
@@ -62,9 +66,9 @@
       }
     </ul>
 
-    @if (filtradas.length > visiveis.length) {
-      <button type="button" class="btn-mais" (click)="mostrarMais()">
-        Mostrar mais ({{ filtradas.length - visiveis.length }})
+    @if (faltam() > 0) {
+      <button type="button" class="btn-mais" [disabled]="carregando()" (click)="mostrarMais()">
+        {{ carregando() ? 'Carregando...' : 'Mostrar mais (' + faltam() + ')' }}
       </button>
     }
   }

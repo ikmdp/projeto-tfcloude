@@ -1,32 +1,47 @@
 <p class="secao">COORDENAÇÃO</p>
 <h1>Relatórios</h1>
 <p class="subtitulo">
-  Visão dos trabalhos por curso, turno, professor e ano, e o ritmo das avaliações.
+  Visão dos trabalhos por curso, turno, professor orientador e ano, e o ritmo das avaliações.
 </p>
 
 <div class="exportar">
-  <button type="button" class="btn-exportar" [disabled]="!temDados" (click)="exportarTrabalhos()">
+  <button
+    type="button"
+    class="btn-exportar"
+    [disabled]="!temDados() || exportando()"
+    (click)="exportar('trabalhos')"
+  >
     Exportar trabalhos (CSV)
   </button>
-  <button type="button" class="btn-exportar" [disabled]="!temDados" (click)="exportarResumo()">
+  <button
+    type="button"
+    class="btn-exportar"
+    [disabled]="!temDados() || exportando()"
+    (click)="exportar('resumo')"
+  >
     Exportar resumo (CSV)
   </button>
 </div>
 
-@if (aviso) {
-  <p class="aviso" role="status">{{ aviso }}</p>
+@if (aviso()) {
+  <p class="aviso" role="status">{{ aviso() }}</p>
 }
 
-@if (!temDados) {
+@if (erro()) {
+  <p class="erro-geral" role="alert">{{ erro() }}</p>
+  <button type="button" class="btn-exportar" (click)="carregar()">Tentar de novo</button>
+} @else if (carregando()) {
+  <section class="cartao"><div class="vazio"><p>Carregando...</p></div></section>
+} @else if (!temDados()) {
   <section class="cartao">
     <div class="vazio">
       <p>Ainda não há trabalhos enviados.</p>
-      <p class="dica">Os relatórios aparecem aqui assim que os professores enviarem os primeiros TFCs.</p>
+      <p class="dica">Os relatórios aparecem aqui assim que os primeiros TFCs forem enviados.</p>
     </div>
   </section>
 } @else {
   <section class="indicadores" aria-label="Indicadores">
-    @for (c of cartoes; track c.legenda) {
+    @for (c of cartoes(); track c.legenda) {
       <div class="indicador">
         <span class="valor">{{ c.valor }}</span>
         <span class="legenda">{{ c.legenda }}</span>
@@ -35,8 +50,8 @@
     }
   </section>
 
-  @if (relatorio) {
-    @for (g of grupos; track g.chave) {
+  @if (relatorio(); as r) {
+    @for (g of grupos(); track g.chave) {
       <section class="cartao">
         <h2>{{ g.titulo }}</h2>
         <div class="rolagem">
@@ -46,7 +61,7 @@
               <tr>
                 <th scope="col">{{ g.coluna }}</th>
                 <th scope="col">Enviados</th>
-                <th scope="col" class="num">Aprovados</th>
+                <th scope="col" class="num">Publicados</th>
                 <th scope="col" class="num">Reprovados</th>
                 <th scope="col" class="num">Em andamento</th>
                 <th scope="col" class="num">Removidos</th>
@@ -64,7 +79,7 @@
                       <span class="num">{{ l.enviados }}</span>
                     </div>
                   </td>
-                  <td class="num">{{ l.aprovados }}</td>
+                  <td class="num">{{ l.publicados }}</td>
                   <td class="num">{{ l.reprovados }}</td>
                   <td class="num">{{ l.emAndamento }}</td>
                   <td class="num">{{ l.removidos }}</td>
@@ -75,11 +90,11 @@
               <tfoot>
                 <tr>
                   <th scope="row">Total</th>
-                  <td class="num">{{ relatorio.total.enviados }}</td>
-                  <td class="num">{{ relatorio.total.aprovados }}</td>
-                  <td class="num">{{ relatorio.total.reprovados }}</td>
-                  <td class="num">{{ relatorio.total.emAndamento }}</td>
-                  <td class="num">{{ relatorio.total.removidos }}</td>
+                  <td class="num">{{ r.total.enviados }}</td>
+                  <td class="num">{{ r.total.publicados }}</td>
+                  <td class="num">{{ r.total.reprovados }}</td>
+                  <td class="num">{{ r.total.emAndamento }}</td>
+                  <td class="num">{{ r.total.removidos }}</td>
                 </tr>
               </tfoot>
             }

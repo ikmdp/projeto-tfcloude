@@ -210,3 +210,9 @@ td.num {
   font-size: 11px;
   color: #8e90a3;
 }
+
+.erro-geral {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: #ff8a8a;
+}
