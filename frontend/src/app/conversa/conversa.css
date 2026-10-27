@@ -1,0 +1,179 @@
+:host {
+  display: block;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #15161e;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  color: #fff;
+}
+
+h3 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #c4c6d4;
+}
+
+.mudo {
+  margin: 0 0 8px;
+  font-size: 11px;
+  color: #a3a5b8;
+}
+
+.erro {
+  margin: 6px 0;
+  font-size: 11px;
+  color: #ff8a8a;
+}
+
+.comentarios {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.comentario {
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #1f212b;
+}
+
+.comentario.destaque {
+  border-color: rgba(224, 184, 74, 0.35);
+}
+
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 11px;
+}
+
+.papel {
+  font-size: 10px;
+  color: #9db0ff;
+}
+
+.tipo {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(224, 184, 74, 0.14);
+  color: #e0b84a;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.data {
+  margin-left: auto;
+  font-size: 10px;
+  color: #a3a5b8;
+}
+
+.texto {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #e4e5ee;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.novo label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+textarea {
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 12px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  background: #1a1c25;
+  color: #fff;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+textarea::placeholder {
+  color: #6f7183;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: #4a69ff;
+}
+
+.btn-enviar {
+  margin-top: 8px;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  background: #4a69ff;
+  color: #fff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-enviar:hover:not(:disabled) {
+  background: #5d79ff;
+}
+
+.btn-enviar:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.btn-enviar:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.historico {
+  margin-top: 12px;
+}
+
+summary {
+  font-size: 11px;
+  color: #6cbcff;
+  cursor: pointer;
+}
+
+ol {
+  margin: 10px 0 0;
+  padding: 0 0 0 14px;
+  list-style: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0 10px;
+}
+
+.evento {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.quem {
+  font-size: 10px;
+  color: #a3a5b8;
+}

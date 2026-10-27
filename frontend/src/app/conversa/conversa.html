@@ -1,0 +1,65 @@
+@if (detalhe(); as d) {
+  <section aria-label="Comentários do trabalho">
+    <h3>Comentários</h3>
+
+    @if (d.comentarios.length === 0) {
+      <p class="mudo">Nenhum comentário ainda.</p>
+    } @else {
+      <ul class="comentarios">
+        @for (c of d.comentarios; track c.id) {
+          <li class="comentario" [class.destaque]="c.tipo !== 'comentario'">
+            <div class="topo">
+              <strong>{{ c.autor }}</strong>
+              <span class="papel">{{ papel(c.papel) }}</span>
+              @if (c.tipo !== 'comentario') {
+                <span class="tipo">{{ tipoComentario(c.tipo) }}</span>
+              }
+              <span class="data">{{ data(c.em) }}</span>
+            </div>
+            <p class="texto">{{ c.texto }}</p>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (podeComentar) {
+      <form class="novo" (ngSubmit)="enviar()" novalidate>
+        <label [attr.for]="'comentario-' + id">Novo comentário</label>
+        <textarea
+          [id]="'comentario-' + id"
+          name="texto"
+          rows="2"
+          [(ngModel)]="texto"
+          (input)="erroTexto.set('')"
+          placeholder="Escreva uma mensagem para a equipe do trabalho..."
+        ></textarea>
+        @if (erroTexto()) {
+          <p class="erro" role="alert">{{ erroTexto() }}</p>
+        }
+        <button type="submit" class="btn-enviar" [disabled]="enviando()">
+          {{ enviando() ? 'Enviando...' : 'Enviar comentário' }}
+        </button>
+      </form>
+    }
+  </section>
+
+  <details class="historico">
+    <summary>Histórico do trabalho</summary>
+    <ol>
+      @for (ev of d.historico; track $index) {
+        <li>
+          <span class="evento">{{ evento(ev.tipo) }}</span>
+          <span class="quem">{{ ev.por }} · {{ data(ev.em) }}</span>
+          @if (ev.resumo) {
+            <span class="quem">{{ ev.resumo }}</span>
+          }
+        </li>
+      }
+    </ol>
+  </details>
+} @else if (erro()) {
+  <p class="erro" role="alert">{{ erro() }}</p>
+  <button type="button" class="btn-enviar" (click)="carregar()">Tentar de novo</button>
+} @else {
+  <p class="mudo">Carregando conversa...</p>
+}
