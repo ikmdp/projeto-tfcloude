@@ -15,8 +15,9 @@ const OBRIGATORIOS: DecisaoTrabalho[] = ['correcao', 'reprovar'];
   selector: 'app-avaliacao',
   imports: [FormsModule, Conversa],
   templateUrl: './avaliacao.html',
-  styleUrl: './avaliacao.css',
+  // Remova a linha styleUrl ou styleUrls e aponte para o estilo global ou deixe sem estilo local:
 })
+
 export class Avaliacao implements OnInit {
   private api = inject(EnviosApi);
   private contador = inject(ContadorFila);
