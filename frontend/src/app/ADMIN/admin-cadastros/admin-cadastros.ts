@@ -1,13 +1,8 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Catalogo } from '../../servicos/catalogo';
-import { Atividades } from '../../servicos/atividades';
-import { Sessao } from '../../servicos/sessao';
-
-interface ItemCurso {
-  nome: string;
-  trabalhos: number;
-}
+import { CursosApi, CursoUso } from '../../servicos/admin-api';
+import { mensagemErro } from '../../servicos/erros';
 
 @Component({
   selector: 'app-admin-cadastros',
@@ -16,55 +11,66 @@ interface ItemCurso {
   styleUrl: './admin-cadastros.css',
 })
 export class AdminCadastros implements OnInit {
-  private catalogo = inject(Catalogo);
-  private atividades = inject(Atividades);
-  private sessao = inject(Sessao);
+  private api = inject(CursosApi);
+  private ehNavegador = isPlatformBrowser(inject(PLATFORM_ID));
 
-  cursos: ItemCurso[] = [];
+  cursos = signal<CursoUso[]>([]);
+  carregando = signal(true);
+  enviando = signal(false);
+  erro = signal('');
+  aviso = signal('');
   novoCurso = '';
-  erro = '';
-  aviso = '';
 
-  ngOnInit() {
-    this.carregar();
+  async ngOnInit() {
+    if (!this.ehNavegador) return;
+    await this.carregar();
   }
 
-  private get nomeAdmin(): string {
-    return this.sessao.usuario?.nome ?? 'Coordenação';
+  async carregar() {
+    this.carregando.set(true);
+    try {
+      this.cursos.set(await this.api.uso());
+    } catch (erro) {
+      this.erro.set(mensagemErro(erro, 'Não foi possível carregar os cursos.'));
+    } finally {
+      this.carregando.set(false);
+    }
   }
 
-  adicionar() {
+  async adicionar() {
+    if (this.enviando()) return;
+
     const nome = this.novoCurso.trim().replace(/\s+/g, ' ');
-    const erro = this.catalogo.adicionarCurso(this.novoCurso);
-    if (erro) {
-      this.erro = erro;
+    if (nome.length < 2) {
+      this.erro.set('O nome do curso precisa ter pelo menos 2 letras.');
       return;
     }
 
-    this.atividades.registrar(this.nomeAdmin, 'Curso cadastrado', nome);
-    this.aviso = `Curso "${nome}" cadastrado.`;
-    this.novoCurso = '';
-    this.erro = '';
-    this.carregar();
-  }
+    this.enviando.set(true);
+    this.erro.set('');
 
-  remover(item: ItemCurso) {
-    const erro = this.catalogo.removerCurso(item.nome);
-    if (erro) {
-      this.erro = erro;
-      return;
+    try {
+      const curso = await this.api.adicionar(nome);
+      this.aviso.set(`Curso "${curso.nome}" cadastrado.`);
+      this.novoCurso = '';
+      await this.carregar();
+    } catch (erro) {
+      this.erro.set(mensagemErro(erro));
+    } finally {
+      this.enviando.set(false);
     }
-
-    this.atividades.registrar(this.nomeAdmin, 'Curso removido', item.nome);
-    this.aviso = `Curso "${item.nome}" removido.`;
-    this.erro = '';
-    this.carregar();
   }
 
-  private carregar() {
-    this.cursos = this.catalogo.listarCursos().map((nome) => ({
-      nome,
-      trabalhos: this.catalogo.trabalhosDoCurso(nome),
-    }));
+  async remover(curso: CursoUso) {
+    this.erro.set('');
+    this.aviso.set('');
+
+    try {
+      await this.api.remover(curso.id);
+      this.aviso.set(`Curso "${curso.nome}" removido.`);
+      await this.carregar();
+    } catch (erro) {
+      this.erro.set(mensagemErro(erro));
+    }
   }
 }

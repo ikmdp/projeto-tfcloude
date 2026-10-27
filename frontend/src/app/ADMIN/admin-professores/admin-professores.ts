@@ -1,15 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Professores } from '../../servicos/professores';
-import { Envios } from '../../servicos/envios';
-import { Atividades } from '../../servicos/atividades';
-import { Sessao } from '../../servicos/sessao';
-
-interface ItemProfessor {
-  nome: string;
-  email: string;
-  trabalhos: number;
-}
+import { EstadoConvite, Professor, ProfessoresApi } from '../../servicos/admin-api';
+import { classeSituacao, rotuloSituacao } from '../../servicos/apresentacao';
+import { mensagemErro } from '../../servicos/erros';
 
 @Component({
   selector: 'app-admin-professores',
@@ -18,68 +12,120 @@ interface ItemProfessor {
   styleUrl: './admin-professores.css',
 })
 export class AdminProfessores implements OnInit {
-  private professores = inject(Professores);
-  private envios = inject(Envios);
-  private atividades = inject(Atividades);
-  private sessao = inject(Sessao);
+  private api = inject(ProfessoresApi);
+  private ehNavegador = isPlatformBrowser(inject(PLATFORM_ID));
 
-  lista: ItemProfessor[] = [];
+  classe = classeSituacao;
+  rotulo = rotuloSituacao;
+
+  lista = signal<Professor[]>([]);
+  carregando = signal(true);
+  erroLista = signal('');
+  erro = signal('');
+  aviso = signal('');
+  avisoAtencao = signal(false);
+  enviando = signal(false);
+  reenviandoId = signal<string | null>(null);
+  removendoId = signal<string | null>(null);
 
   novoNome = '';
   novoEmail = '';
-  erro = '';
-  aviso = '';
 
-  removendo: string | null = null; // e-mail do professor que está sendo removido
-
-  ngOnInit() {
-    this.carregar();
+  async ngOnInit() {
+    if (!this.ehNavegador) return;
+    await this.carregar();
   }
 
-  private get nomeAdmin(): string {
-    return this.sessao.usuario?.nome ?? 'Coordenação';
-  }
+  async carregar() {
+    this.carregando.set(true);
+    this.erroLista.set('');
 
-  adicionar() {
-    const nome = this.novoNome.trim().replace(/\s+/g, ' ');
-    const email = this.novoEmail.trim().toLowerCase();
-
-    const erro = this.professores.adicionar(this.novoNome, this.novoEmail);
-    if (erro) {
-      this.erro = erro;
-      return;
+    try {
+      this.lista.set(await this.api.listar());
+    } catch (erro) {
+      this.erroLista.set(mensagemErro(erro, 'Não foi possível carregar os professores.'));
+    } finally {
+      this.carregando.set(false);
     }
-
-    this.atividades.registrar(this.nomeAdmin, 'Professor cadastrado', `${nome} · ${email}`);
-    this.aviso = `${nome} agora pode acessar a área de professores com o e-mail ${email}.`;
-    this.novoNome = '';
-    this.novoEmail = '';
-    this.erro = '';
-    this.carregar();
   }
 
-  pedirRemocao(item: ItemProfessor) {
-    this.removendo = item.email;
-    this.aviso = '';
+  async adicionar() {
+    if (this.enviando()) return;
+
+    const nome = this.novoNome.trim().replace(/\s+/g, ' ');
+    const email = this.novoEmail.trim();
+
+    if (nome.length < 3) return this.erro.set('Informe o nome do professor(a) (mínimo de 3 letras).');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return this.erro.set('Digite um e-mail válido.');
+
+    this.enviando.set(true);
+    this.erro.set('');
+
+    try {
+      const resposta = await this.api.cadastrar(nome, email);
+      this.mostrarConvite(resposta.professor.nome, resposta.professor.email, resposta.convite, true);
+
+      this.novoNome = '';
+      this.novoEmail = '';
+      await this.carregar();
+    } catch (erro) {
+      this.erro.set(mensagemErro(erro));
+    } finally {
+      this.enviando.set(false);
+    }
+  }
+
+  async reenviar(professor: Professor) {
+    if (this.reenviandoId()) return;
+
+    this.reenviandoId.set(professor.id);
+    this.aviso.set('');
+    try {
+      const resposta = await this.api.reenviarConvite(professor.id);
+      this.mostrarConvite(resposta.professor.nome, resposta.professor.email, resposta.convite, false);
+      await this.carregar();
+    } catch (erro) {
+      this.erroLista.set(mensagemErro(erro));
+    } finally {
+      this.reenviandoId.set(null);
+    }
+  }
+
+  pedirRemocao(professor: Professor) {
+    this.removendoId.set(professor.id);
+    this.aviso.set('');
   }
 
   cancelarRemocao() {
-    this.removendo = null;
+    this.removendoId.set(null);
   }
 
-  confirmarRemocao(item: ItemProfessor) {
-    this.professores.remover(item.email);
-    this.atividades.registrar(this.nomeAdmin, 'Professor removido', `${item.nome} · ${item.email}`);
-    this.aviso = `${item.nome} foi removido e perdeu o acesso à área de professores.`;
-    this.removendo = null;
-    this.carregar();
+  async confirmarRemocao(professor: Professor) {
+    try {
+      await this.api.remover(professor.id);
+      this.avisoAtencao.set(false);
+      this.aviso.set(`${professor.nome} foi removido(a) e perdeu o acesso à área de professores.`);
+      this.removendoId.set(null);
+      await this.carregar();
+    } catch (erro) {
+      this.erroLista.set(mensagemErro(erro));
+    }
   }
 
-  private carregar() {
-    this.lista = this.professores.listar().map((p) => ({
-      nome: p.nome,
-      email: p.email,
-      trabalhos: this.envios.listar(p.email).length,
-    }));
+  private mostrarConvite(nome: string, email: string, estado: EstadoConvite, novo: boolean) {
+    if (estado === 'enviado') {
+      this.avisoAtencao.set(false);
+      this.aviso.set(
+        novo
+          ? `${nome} foi cadastrado(a). O convite foi enviado para ${email}.`
+          : `Convite reenviado para ${email}.`,
+      );
+    } else {
+      this.avisoAtencao.set(true);
+      this.aviso.set(
+        `${nome} foi ${novo ? 'cadastrado(a)' : 'atualizado(a)'}, mas o e-mail do convite não pôde ser enviado. ` +
+          'Confira a configuração de e-mail do servidor e use "Reenviar convite".',
+      );
+    }
   }
 }

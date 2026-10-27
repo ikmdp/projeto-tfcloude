@@ -1,19 +1,19 @@
 <p class="secao">COORDENAÇÃO</p>
 <h1>Cursos</h1>
 <p class="subtitulo">
-  Esta lista alimenta o envio de TFC, o gerenciamento do acervo e os filtros de pesquisa.
+  Esta lista alimenta o cadastro de alunos, o gerenciamento do acervo e os filtros de pesquisa.
   Os professores orientadores são cadastrados em <strong>Professores</strong>.
 </p>
 
-@if (aviso) {
-  <p class="aviso" role="status">{{ aviso }}</p>
+@if (aviso()) {
+  <p class="aviso" role="status">{{ aviso() }}</p>
 }
 
 <section class="cartao">
   <h2>Cursos cadastrados</h2>
   <p class="dica">Um curso só pode ser removido se não tiver trabalhos.</p>
 
-  <form class="adicionar" (ngSubmit)="adicionar()">
+  <form class="adicionar" (ngSubmit)="adicionar()" novalidate>
     <label class="so-leitor" for="novo-curso">Novo curso</label>
     <input
       id="novo-curso"
@@ -21,21 +21,23 @@
       type="text"
       placeholder="Ex: Edificações"
       [(ngModel)]="novoCurso"
-      (input)="erro = ''"
-      [class.invalido]="erro"
+      (input)="erro.set('')"
+      [class.invalido]="erro()"
       autocomplete="off"
     />
-    <button type="submit" class="btn-add">Adicionar</button>
+    <button type="submit" class="btn-add" [disabled]="enviando()">Adicionar</button>
   </form>
-  @if (erro) {
-    <p class="erro" role="alert">{{ erro }}</p>
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
   }
 
-  @if (cursos.length === 0) {
+  @if (carregando()) {
+    <p class="vazio">Carregando...</p>
+  } @else if (cursos().length === 0) {
     <p class="vazio">Nenhum curso cadastrado.</p>
   } @else {
     <ul class="itens">
-      @for (c of cursos; track c.nome) {
+      @for (c of cursos(); track c.id) {
         <li class="item">
           <div>
             <p class="nome">{{ c.nome }}</p>

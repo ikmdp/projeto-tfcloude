@@ -1,0 +1,174 @@
+<p class="secao">COORDENAÇÃO</p>
+<h1>Alunos</h1>
+<p class="subtitulo">
+  Só quem foi cadastrado aqui entra como aluno. O convite chega no e-mail institucional, e o aluno
+  cria a própria senha.
+</p>
+
+@if (aviso()) {
+  <p class="aviso" [class.atencao]="avisoAtencao()" role="status">{{ aviso() }}</p>
+}
+
+<section class="cartao">
+  <h2>Cadastrar aluno(a)</h2>
+
+  <form class="formulario" (ngSubmit)="cadastrar()" novalidate>
+    <div class="campo">
+      <label for="nome">Nome completo</label>
+      <input
+        id="nome"
+        name="novoNome"
+        type="text"
+        placeholder="Ex: Ana Lima"
+        [(ngModel)]="novoNome"
+        (input)="erro.set('')"
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="campo">
+      <label for="email">E-mail institucional</label>
+      <input
+        id="email"
+        name="novoEmail"
+        type="email"
+        placeholder="aluno@etec.sp.gov.br"
+        [(ngModel)]="novoEmail"
+        (input)="erro.set('')"
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="campo">
+      <label for="curso">Curso</label>
+      <div class="campo-select">
+        <select id="curso" name="novoCurso" [(ngModel)]="novoCurso" (ngModelChange)="erro.set('')">
+          @for (c of cursos(); track c) {
+            <option [value]="c">{{ c }}</option>
+          }
+        </select>
+        <svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9l6 6 6-6"></path>
+        </svg>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label for="turma">Turma</label>
+      <input
+        id="turma"
+        name="novaTurma"
+        type="text"
+        placeholder="Ex: 3º A"
+        [(ngModel)]="novaTurma"
+        (input)="erro.set('')"
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="campo">
+      <label for="turno">Turno</label>
+      <div class="campo-select">
+        <select id="turno" name="novoTurno" [(ngModel)]="novoTurno">
+          @for (t of turnos; track t) {
+            <option [value]="t">{{ t }}</option>
+          }
+        </select>
+        <svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 9l6 6 6-6"></path>
+        </svg>
+      </div>
+    </div>
+
+    <button type="submit" class="btn-add" [disabled]="enviando()">
+      {{ enviando() ? 'Cadastrando...' : 'Cadastrar' }}
+    </button>
+  </form>
+
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  }
+</section>
+
+<section class="cartao">
+  <h2>Alunos cadastrados ({{ alunos().length }})</h2>
+
+  <div class="busca">
+    <label class="so-leitor" for="busca">Buscar aluno</label>
+    <input
+      id="busca"
+      type="search"
+      placeholder="Buscar por nome, e-mail, curso ou turma..."
+      [ngModel]="busca()"
+      (ngModelChange)="busca.set($event)"
+      autocomplete="off"
+    />
+  </div>
+
+  @if (erroLista()) {
+    <p class="erro" role="alert">{{ erroLista() }}</p>
+  }
+
+  @if (carregando()) {
+    <p class="vazio">Carregando...</p>
+  } @else if (alunos().length === 0) {
+    <p class="vazio">Nenhum aluno cadastrado. Cadastre o primeiro acima.</p>
+  } @else if (filtrados().length === 0) {
+    <p class="vazio">Nenhum aluno encontrado.</p>
+  } @else {
+    <ul class="itens">
+      @for (a of filtrados(); track a.id) {
+        <li class="item">
+          <div class="linha">
+            <div class="info">
+              <p class="nome">{{ a.nome }}</p>
+              <p class="uso">{{ a.email }}</p>
+              <p class="uso">{{ detalhe(a) }}</p>
+            </div>
+
+            <div class="acoes">
+              <span [class]="'etq ' + classe(a.situacao)">{{ rotulo(a.situacao) }}</span>
+
+              @if (a.situacao !== 'ativo') {
+                <button
+                  type="button"
+                  class="btn-sec"
+                  [disabled]="reenviandoId() === a.id"
+                  (click)="reenviar(a)"
+                >
+                  {{ reenviandoId() === a.id ? 'Enviando...' : 'Reenviar convite' }}
+                </button>
+              }
+
+              @if (removendoId() !== a.id) {
+                <button
+                  type="button"
+                  class="btn-remover"
+                  [attr.aria-label]="'Remover ' + a.nome"
+                  (click)="pedirRemocao(a)"
+                >
+                  Remover
+                </button>
+              }
+            </div>
+          </div>
+
+          @if (removendoId() === a.id) {
+            <div class="confirmacao" role="alert">
+              <p>
+                Remover {{ a.nome }}? O acesso é cancelado na hora. Os trabalhos em que o aluno
+                aparece continuam no sistema.
+              </p>
+              <div class="botoes">
+                <button type="button" class="btn-confirmar" (click)="confirmarRemocao(a)">
+                  Confirmar remoção
+                </button>
+                <button type="button" class="btn-cancelar" (click)="cancelarRemocao()">Cancelar</button>
+              </div>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>
