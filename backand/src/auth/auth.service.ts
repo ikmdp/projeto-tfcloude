@@ -30,7 +30,15 @@ const RECUPERACAO_HORAS = 1;
 
 /** Dados do usuário que podem ir para o front-end (nunca a senha). */
 export function paraResposta(u: Usuario) {
-  return { id: u.id, nome: u.nome, email: u.email, papel: u.papel, curso: u.curso };
+  return {
+    id: u.id,
+    nome: u.nome,
+    email: u.email,
+    papel: u.papel,
+    curso: u.curso,
+    turma: u.turma,
+    turno: u.turno,
+  };
 }
 
 @Injectable()
@@ -44,7 +52,7 @@ export class AuthService {
     private readonly jwt: JwtService,
   ) {}
 
-  /** Cadastro aberto: sempre cria um aluno. */
+  /** Cadastro aberto: cria sempre um visualizador, que só consulta o acervo. */
   async cadastrar(dto: CadastroDto) {
     const jaExiste = (await this.repo.count({ where: { email: dto.email } })) > 0;
     if (jaExiste) throw new ConflictException('Este e-mail já está cadastrado.');
@@ -52,8 +60,8 @@ export class AuthService {
     const usuario = this.repo.create({
       nome: dto.nome,
       email: dto.email,
-      papel: 'aluno',
-      curso: dto.curso ?? null,
+      papel: 'visualizador',
+      curso: null,
       senhaHash: await bcrypt.hash(dto.senha, 12),
       ativo: true,
       ativadoEm: new Date(),
@@ -102,7 +110,7 @@ export class AuthService {
     };
   }
 
-  /** Vale para o primeiro acesso do professor e para a recuperação de senha. */
+  /** Vale para o primeiro acesso de alunos e professores e para a recuperação de senha. */
   async definirSenha(dto: DefinirSenhaDto) {
     const hash = hashToken(dto.token);
     const usuario = await this.repo.findOne({ where: { tokenHash: hash } });

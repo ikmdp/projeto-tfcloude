@@ -16,7 +16,8 @@ export class AlunoLayout {
   private sessao = inject(Sessao);
 
   nome = this.sessao.primeiroNome;
-  rotulo = this.sessao.usuario?.papel === 'aluno' ? 'Aluno' : 'Visitante';
+  ehAluno = this.sessao.usuario?.papel === 'aluno';
+  rotulo = this.ehAluno ? 'Aluno' : 'Visitante';
   inicio = rotaInicial(this.sessao.usuario?.papel ?? 'visualizador');
 
   sair() {

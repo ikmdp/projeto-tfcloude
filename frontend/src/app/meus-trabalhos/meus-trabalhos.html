@@ -1,0 +1,70 @@
+<p class="secao">MEUS TRABALHOS</p>
+<h1>{{ saudacao }}, {{ nome }}</h1>
+<p class="subtitulo">Acompanhe o andamento do seu TFC e converse com o professor orientador.</p>
+
+@if (erro) {
+  <p class="erro-geral" role="alert">{{ erro }}</p>
+}
+
+<section class="estatisticas" aria-label="Resumo">
+  <div class="cartao-stat">
+    <span class="valor">{{ emAndamento }}</span>
+    <span class="legenda">em andamento</span>
+  </div>
+  <div class="cartao-stat">
+    <span class="valor">{{ correcoes.length }}</span>
+    <span class="legenda">aguardando sua correção</span>
+  </div>
+  <div class="cartao-stat">
+    <span class="valor">{{ publicados }}</span>
+    <span class="legenda">publicados no acervo</span>
+  </div>
+</section>
+
+@if (correcoes.length > 0) {
+  <section class="bloco-ajustes" aria-label="Correções solicitadas">
+    <h2>Correções solicitadas</h2>
+    <ul class="lista">
+      @for (t of correcoes; track t.id) {
+        <li class="envio">
+          <div>
+            <p class="titulo">{{ t.titulo }}</p>
+            <p class="detalhe">Devolvido {{ descreverQuando(t.atualizadoEm) }} · veja a conversa para saber o que corrigir</p>
+          </div>
+          <div class="acoes">
+            <a class="btn-secundario" [routerLink]="['/aluno/trabalho', t.id]">Ver conversa</a>
+            <a class="btn-corrigir" [routerLink]="['/aluno/corrigir', t.id]">Corrigir e reenviar</a>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+}
+
+<section class="recentes">
+  <div class="topo">
+    <h2>Seus trabalhos</h2>
+    <a class="btn-corrigir" routerLink="/aluno/enviar">Enviar TFC</a>
+  </div>
+
+  @if (carregando) {
+    <p class="vazio">Carregando…</p>
+  } @else if (lista.length === 0) {
+    <p class="vazio">Você ainda não enviou nenhum TFC. Os envios aparecerão aqui.</p>
+  } @else {
+    <ul class="lista">
+      @for (t of lista; track t.id) {
+        <li class="envio">
+          <a class="info" [routerLink]="['/aluno/trabalho', t.id]">
+            <p class="titulo">{{ t.titulo }}</p>
+            <p class="detalhe">
+              {{ t.autor }} · orientador(a): {{ t.orientador }} ·
+              {{ t.versao > 1 ? 'reenviado' : 'enviado' }} {{ descreverQuando(t.ultimoEnvioEm) }}
+            </p>
+          </a>
+          <span class="status" [class]="classeStatus(t.status)">{{ t.status }}</span>
+        </li>
+      }
+    </ul>
+  }
+</section>

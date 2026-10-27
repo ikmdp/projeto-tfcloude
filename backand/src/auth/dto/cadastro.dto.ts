@@ -1,5 +1,5 @@
 import { Transform } from 'class-transformer';
-import { IsEmail, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
 import { emailMinusculo, limparTexto } from './transformacoes.js';
 
 export class CadastroDto {
@@ -18,11 +18,4 @@ export class CadastroDto {
   @MinLength(8, { message: 'A senha precisa ter pelo menos 8 caracteres.' })
   @MaxLength(72, { message: 'A senha pode ter no máximo 72 caracteres.' })
   senha: string;
-
-  @IsOptional()
-  @Transform(limparTexto)
-  @IsString({ message: 'Curso inválido.' })
-  @MinLength(2, { message: 'Curso inválido.' })
-  @MaxLength(60, { message: 'Curso inválido.' })
-  curso?: string;
 }

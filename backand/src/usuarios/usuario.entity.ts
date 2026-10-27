@@ -1,6 +1,6 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
 
-export type Papel = 'aluno' | 'professor' | 'admin';
+export type Papel = 'visualizador' | 'aluno' | 'professor' | 'admin';
 
 @Entity('usuarios')
 export class Usuario {
@@ -16,8 +16,15 @@ export class Usuario {
   @Column({ type: 'varchar', length: 20 })
   papel: Papel;
 
+  // Dados do aluno, preenchidos pela coordenação no cadastro
   @Column({ type: 'varchar', length: 60, nullable: true })
   curso: string | null;
+
+  @Column({ type: 'varchar', length: 30, nullable: true })
+  turma: string | null;
+
+  @Column({ type: 'varchar', length: 20, nullable: true })
+  turno: string | null;
 
   // select: false => a senha nunca vem junto nas consultas comuns
   @Column({ type: 'varchar', nullable: true, select: false })

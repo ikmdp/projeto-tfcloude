@@ -6,13 +6,25 @@
     </div>
 
     <nav class="menu" aria-label="Menu principal">
-      <a
-        class="item"
-        [routerLink]="inicio"
-        routerLinkActive="ativo"
-        [routerLinkActiveOptions]="{ exact: true }"
-        ariaCurrentWhenActive="page"
-      >Consultar acervo</a>
+      @if (ehAluno) {
+        <a
+          class="item"
+          routerLink="/aluno"
+          routerLinkActive="ativo"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+        >Meus trabalhos</a>
+        <a class="item" routerLink="/aluno/enviar" routerLinkActive="ativo" ariaCurrentWhenActive="page">Enviar TFC</a>
+        <a class="item" routerLink="/aluno/acervo" routerLinkActive="ativo" ariaCurrentWhenActive="page">Consultar acervo</a>
+      } @else {
+        <a
+          class="item"
+          [routerLink]="inicio"
+          routerLinkActive="ativo"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+        >Consultar acervo</a>
+      }
     </nav>
 
     <div class="rodape-lateral">

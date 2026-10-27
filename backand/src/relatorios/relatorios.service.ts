@@ -10,17 +10,17 @@ import { gerarCsv } from './csv.js';
 export interface LinhaTabela {
   rotulo: string;
   enviados: number;
-  aprovados: number;
+  publicados: number;
   reprovados: number;
   emAndamento: number;
   removidos: number;
 }
 
 export interface Resumo {
-  taxaAprovacao: number | null; // de 0 a 100
+  taxaAprovacao: number | null; // publicados entre as decisões finais, de 0 a 100
   tempoMedioMs: number | null;
   avaliacoes: number;
-  maiorEsperaMs: number | null;
+  maiorEsperaMs: number | null; // trabalho que espera a coordenação há mais tempo
   naFila: number;
 }
 
@@ -37,15 +37,15 @@ const NAO_INFORMADO = 'Não informado';
 const ORDEM_TURNOS = ['Manhã', 'Tarde', 'Noite', 'Integral'];
 
 function linhaVazia(rotulo: string): LinhaTabela {
-  return { rotulo, enviados: 0, aprovados: 0, reprovados: 0, emAndamento: 0, removidos: 0 };
+  return { rotulo, enviados: 0, publicados: 0, reprovados: 0, emAndamento: 0, removidos: 0 };
 }
 
 function contar(linha: LinhaTabela, status: StatusEnvio) {
   linha.enviados += 1;
-  if (status === 'Aprovado') linha.aprovados += 1;
+  if (status === 'Publicado') linha.publicados += 1;
   else if (status === 'Reprovado') linha.reprovados += 1;
   else if (status === 'Removido') linha.removidos += 1;
-  else linha.emAndamento += 1; // Em análise ou Ajustes solicitados
+  else linha.emAndamento += 1; // Com o professor, correção solicitada ou aguardando publicação
 }
 
 function obter(mapa: Map<string, LinhaTabela>, rotulo: string): LinhaTabela {
@@ -90,7 +90,7 @@ function calcular(lista: Envio[], cursos: string[], professores: string[]): Rela
   const total = linhaVazia('Total');
 
   const duracoes: number[] = [];
-  let aprovacoes = 0;
+  let publicacoes = 0;
   let reprovacoes = 0;
   let naFila = 0;
   let maiorEspera: number | null = null;
@@ -102,7 +102,7 @@ function calcular(lista: Envio[], cursos: string[], professores: string[]): Rela
     const linhas = [
       obter(porCurso, envio.curso || NAO_INFORMADO),
       obter(porTurno, envio.turno || NAO_INFORMADO),
-      obter(porProfessor, envio.enviadoPorNome || NAO_INFORMADO),
+      obter(porProfessor, envio.orientadorNome || NAO_INFORMADO),
       obter(porAno, ano),
       total,
     ];
@@ -115,12 +115,16 @@ function calcular(lista: Envio[], cursos: string[], professores: string[]): Rela
 
       if (evento.tipo === 'enviado' || evento.tipo === 'reenviado') {
         inicio = quando;
+      } else if (evento.tipo === 'aprovado') {
+        // Aprovado pelo professor: conta a espera até aqui e começa a espera pela coordenação
+        if (inicio !== null) duracoes.push(Math.max(0, quando - inicio));
+        inicio = quando;
       } else if (
-        evento.tipo === 'aprovado' ||
-        evento.tipo === 'reprovado' ||
-        evento.tipo === 'ajustes'
+        evento.tipo === 'publicado' ||
+        evento.tipo === 'correcao' ||
+        evento.tipo === 'reprovado'
       ) {
-        if (evento.tipo === 'aprovado') aprovacoes += 1;
+        if (evento.tipo === 'publicado') publicacoes += 1;
         if (evento.tipo === 'reprovado') reprovacoes += 1;
 
         if (inicio !== null) {
@@ -130,19 +134,22 @@ function calcular(lista: Envio[], cursos: string[], professores: string[]): Rela
       }
     }
 
-    if (envio.status === 'Em análise') {
+    // Quem espera a coordenação publicar
+    if (envio.status === 'Aguardando publicação') {
       naFila += 1;
-      const espera = agora - new Date(envio.ultimoEnvioEm).getTime();
+      const ultimo = envio.historico[envio.historico.length - 1];
+      const desde = new Date(ultimo?.em ?? envio.ultimoEnvioEm).getTime();
+      const espera = agora - desde;
       maiorEspera = maiorEspera === null ? espera : Math.max(maiorEspera, espera);
     }
   }
 
-  const decididas = aprovacoes + reprovacoes;
+  const decididas = publicacoes + reprovacoes;
   const alfabetica = (a: string, b: string) => a.localeCompare(b, 'pt-BR');
 
   return {
     resumo: {
-      taxaAprovacao: decididas ? Math.round((aprovacoes / decididas) * 100) : null,
+      taxaAprovacao: decididas ? Math.round((publicacoes / decididas) * 100) : null,
       tempoMedioMs: duracoes.length
         ? duracoes.reduce((soma, d) => soma + d, 0) / duracoes.length
         : null,
@@ -200,26 +207,26 @@ export class RelatoriosService {
         'Professor orientador',
         'Enviado por',
         'Palavras-chave',
-        'Status',
+        'Situação',
         'Versão',
         'Enviado em',
-        'Motivo',
+        'Publicado em',
         'Arquivo',
         'Tamanho (KB)',
       ],
       ...lista.map((e) => [
         e.titulo,
-        e.alunos.join('; '),
+        e.alunosNomes.join('; '),
         e.turma,
         e.turno,
         e.curso,
         e.orientadorNome,
-        e.enviadoPorNome,
+        e.criadoPorNome,
         e.palavrasChave.join('; '),
         e.status,
         e.versao,
         dataHora(e.enviadoEm),
-        e.motivo,
+        e.publicadoEm ? dataHora(e.publicadoEm) : '',
         e.arquivoNome,
         Math.round(e.arquivoTamanho / 1024),
       ]),
@@ -235,17 +242,17 @@ export class RelatoriosService {
       grupo,
       l.rotulo,
       l.enviados,
-      l.aprovados,
+      l.publicados,
       l.reprovados,
       l.emAndamento,
       l.removidos,
     ];
 
     const linhas: (string | number)[][] = [
-      ['Agrupamento', 'Valor', 'Enviados', 'Aprovados', 'Reprovados', 'Em andamento', 'Removidos'],
+      ['Agrupamento', 'Valor', 'Enviados', 'Publicados', 'Reprovados', 'Em andamento', 'Removidos'],
       ...relatorio.porCurso.map((l) => linha('Curso', l)),
       ...relatorio.porTurno.map((l) => linha('Turno', l)),
-      ...relatorio.porProfessor.map((l) => linha('Professor (envio)', l)),
+      ...relatorio.porProfessor.map((l) => linha('Professor orientador', l)),
       ...relatorio.porAno.map((l) => linha('Ano', l)),
       linha('Total', relatorio.total),
     ];

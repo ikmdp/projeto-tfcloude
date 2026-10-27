@@ -10,6 +10,8 @@ import { EnviarTfc } from './enviar-tfc/enviar-tfc';
 import { Acervo } from './acervo/acervo';
 import { Avaliacao } from './avaliacao/avaliacao';
 import { AlunoLayout } from './aluno-layout/aluno-layout';
+import { MeusTrabalhos } from './meus-trabalhos/meus-trabalhos';
+import { Trabalho } from './trabalho/trabalho';
 import { AdminLayout } from './ADMIN/admin-layout/admin-layout';
 import { AdminPainel } from './ADMIN/admin-painel/admin-painel';
 import { AdminCadastros } from './ADMIN/admin-cadastros/admin-cadastros';
@@ -37,12 +39,18 @@ export const routes: Routes = [
     children: [{ path: '', component: Acervo }],
   },
 
-  // Aluno (cadastrado pela coordenação). Nesta parte, só consulta; o resto vem na 2B
+  // Aluno (cadastrado pela coordenação): envia, acompanha, comenta e corrige
   {
     path: 'aluno',
     component: AlunoLayout,
     canActivate: [alunoGuard],
-    children: [{ path: '', component: Acervo }],
+    children: [
+      { path: '', component: MeusTrabalhos, pathMatch: 'full' },
+      { path: 'enviar', component: EnviarTfc },
+      { path: 'corrigir/:id', component: EnviarTfc },
+      { path: 'trabalho/:id', component: Trabalho },
+      { path: 'acervo', component: Acervo },
+    ],
   },
 
   // Professor (cadastrado pela coordenação)
@@ -54,6 +62,7 @@ export const routes: Routes = [
       { path: 'painel', component: Painel },
       { path: 'enviar', component: EnviarTfc },
       { path: 'corrigir/:id', component: EnviarTfc },
+      { path: 'trabalho/:id', component: Trabalho },
       { path: 'acervo', component: Acervo },
     ],
   },

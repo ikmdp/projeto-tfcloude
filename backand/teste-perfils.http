@@ -1,0 +1,85 @@
+@url = http://localhost:3000/api
+@emailProf = prof@teste.com
+@emailAluno = aluno1@teste.com
+
+### S1. Login da coordenação
+# @name loginAdmin
+POST {{url}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gmail.com",
+  "senha": "{{$dotenv ADMIN_SENHA}}"
+}
+
+### S2. Cadastrar o professor
+POST {{url}}/professores
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "nome": "Carlos Lima",
+  "email": "{{emailProf}}"
+}
+
+### S3. Ativar o professor (cole o token do terminal na linha abaixo)
+@tokenProf = COLE-AQUI-O-TOKEN-DO-PROFESSOR
+POST {{url}}/auth/definir-senha
+Content-Type: application/json
+
+{
+  "token": "{{tokenProf}}",
+  "senha": "senhaProf123"
+}
+
+### S4. Login do professor
+# @name loginProf
+POST {{url}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{emailProf}}",
+  "senha": "senhaProf123"
+}
+
+### S5. Cadastrar o aluno 1
+POST {{url}}/alunos
+Authorization: Bearer {{loginAdmin.response.body.token}}
+Content-Type: application/json
+
+{
+  "nome": "Ana Lima",
+  "email": "{{emailAluno}}",
+  "curso": "Informática",
+  "turma": "3º A",
+  "turno": "Noite"
+}
+
+### T8. Aluno tenta entrar antes de ativar a conta (deve dar 401)
+POST {{url}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{emailAluno}}",
+  "senha": "qualquersenha"
+}
+
+### S6. Ativar o aluno 1 (cole o token do terminal na linha abaixo)
+@tokenAluno = COLE-AQUI-O-TOKEN-DO-ALUNO-1
+POST {{url}}/auth/definir-senha
+Content-Type: application/json
+
+{
+  "token": "{{tokenAluno}}",
+  "senha": "senhaAluno123"
+}
+
+### S7. Login do aluno 1
+# @name loginAluno
+POST {{url}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{emailAluno}}",
+  "senha": "senhaAluno123"
+} 

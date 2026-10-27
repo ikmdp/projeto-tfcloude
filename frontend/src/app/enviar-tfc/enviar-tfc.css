@@ -417,3 +417,31 @@ select.invalido {
   color: #e4e5ee;
   font-weight: 600;
 }
+/* ---------- Grupo de alunos (lista de cadastrados) ---------- */
+.chips-alunos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.dica-grupo {
+  margin: 0 0 10px;
+  font-size: 10px;
+  color: #8e90a3;
+}
+
+.autores-fixos {
+  margin: 0 0 20px;
+  font-size: 11px;
+  color: #8e90a3;
+}
+
+.autores-fixos strong {
+  color: #e4e5ee;
+}
+
+.btn-enviar:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}

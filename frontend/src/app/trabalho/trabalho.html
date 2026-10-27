@@ -1,0 +1,151 @@
+<a class="voltar" [routerLink]="voltarPara">← Voltar</a>
+
+@if (carregando) {
+  <p class="subtitulo">Carregando…</p>
+} @else if (erro || !trabalho) {
+  <p class="erro-geral" role="alert">{{ erro || 'Trabalho não encontrado.' }}</p>
+} @else {
+  <p class="secao">TRABALHO · VERSÃO {{ trabalho.versao }}</p>
+  <div class="cabecalho">
+    <h1>{{ trabalho.titulo }}</h1>
+    <span class="status" [class]="classeStatus(trabalho.status)">{{ trabalho.status }}</span>
+  </div>
+  <p class="etapa">{{ mensagemEtapa }}</p>
+
+  @if (aviso) {
+    <div class="aviso" role="status">
+      <p>{{ aviso }}</p>
+      <button type="button" class="btn-fechar" (click)="aviso = ''" aria-label="Fechar aviso">×</button>
+    </div>
+  }
+
+  <section class="cartao">
+    <dl class="dados">
+      <div>
+        <dt>Autor(es)</dt>
+        <dd>{{ trabalho.autor }}</dd>
+      </div>
+      <div>
+        <dt>Professor orientador(a)</dt>
+        <dd>{{ trabalho.orientador }}</dd>
+      </div>
+      <div>
+        <dt>Curso · turma</dt>
+        <dd>{{ trabalho.curso }}{{ trabalho.turma ? ' · ' + trabalho.turma : '' }}{{ trabalho.turno ? ' · ' + trabalho.turno : '' }}</dd>
+      </div>
+      <div>
+        <dt>Enviado por</dt>
+        <dd>{{ trabalho.criadoPor }} · {{ descreverQuando(trabalho.ultimoEnvioEm) }}</dd>
+      </div>
+    </dl>
+
+    @if (trabalho.palavrasChave.length > 0) {
+      <div class="palavras">
+        @for (p of trabalho.palavrasChave; track p) {
+          <span class="palavra">{{ p }}</span>
+        }
+      </div>
+    }
+
+    <div class="arquivo">
+      <div class="arquivo-info">
+        <p class="arquivo-nome">{{ trabalho.arquivo.nome }}</p>
+        <p class="dica">{{ formatarTamanho(trabalho.arquivo.tamanho) }}</p>
+      </div>
+      <button type="button" class="btn-secundario" (click)="baixar()" [disabled]="baixando">
+        {{ baixando ? 'Baixando…' : 'Baixar PDF' }}
+      </button>
+    </div>
+
+    @if (podeCorrigir) {
+      <a class="btn-principal" [routerLink]="[base + '/corrigir', trabalho.id]">Corrigir e reenviar</a>
+    }
+  </section>
+
+  @if (podeDecidir) {
+    <section class="cartao decisao" aria-label="Avaliação do professor">
+      <h2>Sua avaliação</h2>
+      <label for="comentario-decisao">Comentário</label>
+      <textarea
+        id="comentario-decisao"
+        rows="4"
+        maxlength="1000"
+        [(ngModel)]="comentarioDecisao"
+        (input)="erroDecisao = ''"
+        placeholder="Obrigatório para pedir correção ou reprovar (mínimo de 10 caracteres). Opcional para aprovar."
+      ></textarea>
+      @if (erroDecisao) {
+        <p class="erro" role="alert">{{ erroDecisao }}</p>
+      }
+      <div class="botoes">
+        <button type="button" class="btn-aprovar" (click)="decidir('aprovar')" [disabled]="decidindo">Aprovar</button>
+        <button type="button" class="btn-correcao" (click)="decidir('correcao')" [disabled]="decidindo">Devolver para correção</button>
+        <button type="button" class="btn-reprovar" (click)="decidir('reprovar')" [disabled]="decidindo">Reprovar</button>
+      </div>
+      <p class="dica">Reprovar é definitivo. Ao aprovar, o trabalho segue para a coordenação publicar.</p>
+    </section>
+  }
+
+  <section class="cartao" aria-label="Conversa do trabalho">
+    <h2>Conversa</h2>
+
+    @if (trabalho.comentarios.length === 0) {
+      <p class="dica vazio">Ainda não há comentários neste trabalho.</p>
+    } @else {
+      <ul class="conversa">
+        @for (c of trabalho.comentarios; track c.id) {
+          <li class="mensagem" [class.destaque]="c.tipo !== 'comentario'">
+            <p class="mensagem-topo">
+              <strong>{{ c.autor }}</strong>
+              <span class="papel">{{ rotuloPapel(c.papel) }}</span>
+              @if (rotuloTipo(c.tipo)) {
+                <span class="tipo" [class.perigo]="c.tipo !== 'correcao'">{{ rotuloTipo(c.tipo) }}</span>
+              }
+              <span class="quando">{{ formatarDataHora(c.em) }}</span>
+            </p>
+            <p class="mensagem-texto">{{ c.texto }}</p>
+          </li>
+        }
+      </ul>
+    }
+
+    @if (aceitaComentarios) {
+      <form class="nova" (ngSubmit)="comentar()" novalidate>
+        <label class="so-leitor" for="novo-comentario">Novo comentário</label>
+        <textarea
+          id="novo-comentario"
+          name="texto"
+          rows="3"
+          maxlength="1000"
+          [(ngModel)]="texto"
+          (input)="erroTexto = ''"
+          placeholder="Escreva um comentário para todos os envolvidos neste trabalho"
+        ></textarea>
+        @if (erroTexto) {
+          <p class="erro" role="alert">{{ erroTexto }}</p>
+        }
+        <button type="submit" class="btn-secundario" [disabled]="enviandoTexto">
+          {{ enviandoTexto ? 'Enviando…' : 'Comentar' }}
+        </button>
+      </form>
+    } @else {
+      <p class="dica">Este trabalho não aceita novos comentários.</p>
+    }
+  </section>
+
+  <section class="cartao">
+    <button type="button" class="link-historico" (click)="historicoAberto = !historicoAberto" [attr.aria-expanded]="historicoAberto">
+      {{ historicoAberto ? 'Ocultar histórico' : 'Ver histórico' }}
+    </button>
+    @if (historicoAberto) {
+      <ol class="historico">
+        @for (ev of trabalho.historico; track $index) {
+          <li>
+            <p class="evento-titulo">{{ rotuloEvento(ev.tipo) }}</p>
+            <p class="dica">{{ formatarDataHora(ev.em) }} · {{ ev.por }}{{ ev.resumo ? ' · ' + ev.resumo : '' }}</p>
+          </li>
+        }
+      </ol>
+    }
+  </section>
+}

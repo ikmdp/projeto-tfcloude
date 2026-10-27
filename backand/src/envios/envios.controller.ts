@@ -20,8 +20,11 @@ import { Papeis } from '../auth/papeis.decorator.js';
 import { UsuarioAtual } from '../auth/usuario-atual.decorator.js';
 import { Usuario } from '../usuarios/usuario.entity.js';
 import { TAMANHO_MAXIMO, type Decisao } from './constantes.js';
+import { ComentarioDto } from './dto/comentario.dto.js';
+import { CriarEnvioDto } from './dto/criar-envio.dto.js';
 import { DadosEnvioDto } from './dto/dados-envio.dto.js';
 import { DecisaoDto } from './dto/decisao.dto.js';
+import { EditarEnvioDto } from './dto/editar-envio.dto.js';
 import { FiltroStatusDto } from './dto/filtro-status.dto.js';
 import { MotivoDto } from './dto/motivo.dto.js';
 import { EnviosService } from './envios.service.js';
@@ -32,9 +35,10 @@ const OPCOES_UPLOAD = {
 };
 
 const ACAO_DA_DECISAO: Record<Decisao, string> = {
-  aprovado: 'Trabalho aprovado',
-  reprovado: 'Trabalho reprovado',
-  ajustes: 'Ajustes solicitados',
+  aprovar: 'Trabalho aprovado pelo professor',
+  correcao: 'Correção solicitada',
+  reprovar: 'Trabalho reprovado',
+  publicar: 'Trabalho publicado no acervo',
 };
 
 /** Nome simples para navegadores antigos: só letras, números e alguns símbolos. */
@@ -57,15 +61,15 @@ export class EnviosController {
     private readonly atividades: AtividadesService,
   ) {}
 
-  // ---------- Professor ----------
+  // ---------- Aluno, professor e coordenação ----------
 
-  @Papeis('professor')
+  @Papeis('aluno', 'professor', 'admin')
   @Throttle({ default: { limit: 20, ttl: 60000 } })
   @UseInterceptors(FileInterceptor('arquivo', OPCOES_UPLOAD))
   @Post()
   async criar(
     @UsuarioAtual() usuario: Usuario,
-    @Body() dto: DadosEnvioDto,
+    @Body() dto: CriarEnvioDto,
     @UploadedFile() arquivo?: Express.Multer.File,
   ) {
     const envio = await this.envios.criar(usuario, dto, arquivo);
@@ -73,19 +77,35 @@ export class EnviosController {
     return envio;
   }
 
-  @Papeis('professor')
+  @Papeis('aluno', 'professor', 'admin')
   @Get('meus')
-  meus(@UsuarioAtual() usuario: Usuario) {
-    return this.envios.meus(usuario);
+  meus(@UsuarioAtual() usuario: Usuario, @Query() filtro: FiltroStatusDto) {
+    return this.envios.meus(usuario, filtro.status);
   }
 
-  @Papeis('professor', 'admin')
+  @Papeis('aluno', 'professor', 'admin')
   @Get('orientadores')
   orientadores() {
     return this.envios.orientadores();
   }
 
-  @Papeis('professor')
+  // ---------- Coordenação ----------
+
+  @Papeis('admin')
+  @Get('fila')
+  fila() {
+    return this.envios.fila();
+  }
+
+  @Papeis('admin')
+  @Get()
+  listar(@Query() filtro: FiltroStatusDto) {
+    return this.envios.listar(filtro.status);
+  }
+
+  // ---------- Por trabalho ----------
+
+  @Papeis('aluno', 'professor', 'admin')
   @Throttle({ default: { limit: 20, ttl: 60000 } })
   @UseInterceptors(FileInterceptor('arquivo', OPCOES_UPLOAD))
   @HttpCode(200)
@@ -105,44 +125,32 @@ export class EnviosController {
     return envio;
   }
 
-  // ---------- Coordenação ----------
-
-  @Papeis('admin')
-  @Get('fila')
-  fila() {
-    return this.envios.fila();
-  }
-
-  @Papeis('admin')
-  @Get()
-  listar(@Query() filtro: FiltroStatusDto) {
-    return this.envios.listar(filtro.status);
-  }
-
-  @Papeis('admin')
+  @Papeis('professor', 'admin')
   @HttpCode(200)
   @Post(':id/decisao')
   async decidir(
-    @UsuarioAtual() admin: Usuario,
+    @UsuarioAtual() usuario: Usuario,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: DecisaoDto,
   ) {
-    const envio = await this.envios.decidir(id, admin, dto);
+    const envio = await this.envios.decidir(usuario, id, dto);
     await this.atividades.registrar(
-      admin.nome,
+      usuario.nome,
       ACAO_DA_DECISAO[dto.decisao],
       `${envio.titulo} · ${envio.autor}`,
     );
     return envio;
   }
 
-  @Papeis('admin')
-  @HttpCode(200)
-  @Post(':id/desfazer')
-  async desfazer(@UsuarioAtual() admin: Usuario, @Param('id', ParseUUIDPipe) id: string) {
-    const envio = await this.envios.desfazer(id);
-    await this.atividades.registrar(admin.nome, 'Decisão desfeita', `${envio.titulo} · ${envio.autor}`);
-    return envio;
+  @Papeis('aluno', 'professor', 'admin')
+  @Throttle({ default: { limit: 30, ttl: 60000 } })
+  @Post(':id/comentarios')
+  comentar(
+    @UsuarioAtual() usuario: Usuario,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ComentarioDto,
+  ) {
+    return this.envios.comentar(usuario, id, dto.texto);
   }
 
   @Papeis('admin')
@@ -150,14 +158,14 @@ export class EnviosController {
   async editar(
     @UsuarioAtual() admin: Usuario,
     @Param('id', ParseUUIDPipe) id: string,
-    @Body() dto: DadosEnvioDto,
+    @Body() dto: EditarEnvioDto,
   ) {
     const envio = await this.envios.editar(id, admin, dto);
-    const resumo = envio.historico[envio.historico.length - 1]?.motivo ?? '';
+    const ultimo = envio.historico[envio.historico.length - 1];
     await this.atividades.registrar(
       admin.nome,
       'Trabalho editado',
-      `${envio.titulo}${resumo ? ` · ${resumo}` : ''}`,
+      `${envio.titulo}${ultimo?.resumo ? ` · ${ultimo.resumo}` : ''}`,
     );
     return envio;
   }

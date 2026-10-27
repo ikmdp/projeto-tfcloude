@@ -58,16 +58,21 @@ export class EmailService {
     return `${this.urlFront}${caminho}?token=${token}`;
   }
 
-  enviarConvite(para: string, nome: string, link: string): Promise<boolean> {
+   enviarConvite(
+    para: string,
+    nome: string,
+    link: string,
+    perfil = 'professor(a)',
+  ): Promise<boolean> {
     return this.enviar(
       para,
       'Ative sua conta no TFCloud',
-      `Olá, ${nome}!\n\nA coordenação cadastrou você como professor(a) no TFCloud.\n` +
+      `Olá, ${nome}!\n\nA coordenação cadastrou você como ${perfil} no TFCloud.\n` +
         `Para criar sua senha e acessar o sistema, abra o link abaixo (vale por 48 horas):\n\n${link}\n\n` +
         `Se você não esperava este e-mail, pode ignorá-lo.`,
       this.html(
         nome,
-        'A coordenação cadastrou você como professor(a) no TFCloud. Para criar sua senha e acessar o sistema, use o botão abaixo. O link vale por 48 horas.',
+        `A coordenação cadastrou você como ${perfil} no TFCloud. Para criar sua senha e acessar o sistema, use o botão abaixo. O link vale por 48 horas.`,
         'Criar minha senha',
         link,
       ),

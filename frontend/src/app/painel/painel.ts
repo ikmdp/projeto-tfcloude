@@ -1,27 +1,14 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Sessao } from '../servicos/sessao';
-import { Envio, Envios, StatusEnvio, dataUltimoEnvio } from '../servicos/envios';
+import { ResumoTrabalho, Trabalhos, classeStatus } from '../servicos/trabalhos';
 import { descreverQuando } from '../servicos/formatacao';
+import { mensagemErro } from '../servicos/erros';
 
 interface Estatistica {
   valor: number;
   legenda: string;
-}
-
-interface EnvioRecente {
-  id: string;
-  titulo: string;
-  detalhe: string;
-  status: StatusEnvio;
-  motivo: string;
-}
-
-interface Pendente {
-  id: string;
-  titulo: string;
-  detalhe: string;
-  motivo: string;
 }
 
 @Component({
@@ -32,62 +19,63 @@ interface Pendente {
 })
 export class Painel implements OnInit {
   private sessao = inject(Sessao);
-  private envios = inject(Envios);
+  private trabalhos = inject(Trabalhos);
+  private ehNavegador = isPlatformBrowser(inject(PLATFORM_ID));
+
+  readonly classeStatus = classeStatus;
+  readonly descreverQuando = descreverQuando;
 
   nome = '';
   saudacao = '';
-  email = '';
+  carregando = true;
+  erro = '';
 
   estatisticas: Estatistica[] = [];
-  recentes: EnvioRecente[] = [];
-  pendentes: Pendente[] = [];
+  /** Orientandos esperando a avaliação deste professor. */
+  paraAvaliar: ResumoTrabalho[] = [];
+  /** Trabalhos enviados por este professor que a coordenação devolveu. */
+  paraCorrigir: ResumoTrabalho[] = [];
+  /** Todos os trabalhos em que o professor participa. */
+  recentes: ResumoTrabalho[] = [];
 
-  ngOnInit() {
-    this.email = this.sessao.usuario?.email ?? '';
+  async ngOnInit() {
     this.nome = this.sessao.primeiroNome;
     this.saudacao = this.calcularSaudacao();
-    this.carregar();
+    if (!this.ehNavegador) return;
+
+    try {
+      this.montar(await this.trabalhos.meus());
+    } catch (erro) {
+      this.erro = mensagemErro(erro, 'Não foi possível carregar os trabalhos.');
+    } finally {
+      this.carregando = false;
+    }
   }
 
-  private carregar() {
-    const lista = this.envios.listar(this.email);
-    const agora = new Date();
+  private montar(lista: ResumoTrabalho[]) {
+    const eu = this.sessao.usuario;
+    const meuId = eu?.id ?? '';
+    const meuNome = eu?.nome ?? '';
 
-    const aprovados = lista.filter((e) => e.status === 'Aprovado').length;
-    const emAnalise = lista.filter((e) => e.status === 'Em análise').length;
-    const doMes = lista.filter((e) => {
-      const data = new Date(e.enviadoEm);
-      return data.getFullYear() === agora.getFullYear() && data.getMonth() === agora.getMonth();
-    }).length;
+    this.paraAvaliar = lista
+      .filter((t) => t.orientadorId === meuId && t.status === 'Com o professor')
+      .sort((a, b) => new Date(a.ultimoEnvioEm).getTime() - new Date(b.ultimoEnvioEm).getTime());
+
+    this.paraCorrigir = lista.filter(
+      (t) => t.status === 'Correção solicitada' && t.criadoPor === meuNome,
+    );
+
+    const orientandos = lista.filter((t) => t.orientadorId === meuId);
+    const publicados = lista.filter((t) => t.status === 'Publicado').length;
+    const devolvidos = orientandos.filter((t) => t.status === 'Correção solicitada').length;
 
     this.estatisticas = [
-      { valor: aprovados, legenda: 'trabalhos no acervo' },
-      { valor: emAnalise, legenda: 'aguardando avaliação' },
-      { valor: doMes, legenda: 'enviados este mês' },
+      { valor: this.paraAvaliar.length, legenda: 'aguardando sua avaliação' },
+      { valor: devolvidos, legenda: 'devolvidos para correção' },
+      { valor: publicados, legenda: 'trabalhos no acervo' },
     ];
 
-    this.pendentes = lista
-      .filter((e) => e.status === 'Ajustes solicitados')
-      .map((e) => this.paraPendente(e));
-
-    this.recentes = lista.slice(0, 5).map((e) => ({
-      id: e.id,
-      titulo: e.titulo,
-            detalhe: `${e.autor} · ${e.turma ? e.turma + ' · ' : ''}${e.curso} · ${e.versao > 1 ? 'reenviado' : 'enviado'} ${descreverQuando(dataUltimoEnvio(e))}`,
-      status: e.status,
-            motivo: e.status === 'Reprovado' || e.status === 'Removido' ? (e.motivo ?? '') : '',
-    }));
-  }
-
-  private paraPendente(e: Envio): Pendente {
-    const devolucao = [...e.historico].reverse().find((ev) => ev.tipo === 'ajustes');
-    const quando = devolucao ? ` · devolvido ${descreverQuando(devolucao.em)}` : '';
-    return {
-      id: e.id,
-      titulo: e.titulo,
-      detalhe: `${e.curso}${quando}`,
-      motivo: e.motivo ?? 'A coordenação não informou detalhes.',
-    };
+    this.recentes = lista.slice(0, 8);
   }
 
   private calcularSaudacao(): string {

@@ -1,6 +1,11 @@
 <p class="secao">PAINEL</p>
 <h1>{{ saudacao }}, {{ nome }}</h1>
-<p class="subtitulo">Acompanhe os TFCs que você enviou e o andamento de cada avaliação.</p>
+<p class="subtitulo">Avalie os trabalhos dos seus orientandos e acompanhe os que você enviou.</p>
+
+@if (erro) {
+  <p class="erro-geral" role="alert">{{ erro }}</p>
+}
+
 <section class="estatisticas" aria-label="Resumo">
   @for (e of estatisticas; track e.legenda) {
     <div class="cartao-stat">
@@ -10,18 +15,50 @@
   }
 </section>
 
-@if (pendentes.length > 0) {
-  <section class="ajustes" aria-label="Ajustes solicitados">
-    <h2>Ajustes solicitados</h2>
+<section class="fila" aria-label="Fila de orientandos">
+  <h2>Fila dos seus orientandos</h2>
+
+  @if (carregando) {
+    <p class="vazio">Carregando…</p>
+  } @else if (paraAvaliar.length === 0) {
+    <p class="vazio">Nenhum trabalho aguardando a sua avaliação.</p>
+  } @else {
     <ul class="lista">
-      @for (p of pendentes; track p.id) {
+      @for (t of paraAvaliar; track t.id) {
         <li class="envio">
           <div>
-            <p class="titulo">{{ p.titulo }}</p>
-            <p class="detalhe">{{ p.detalhe }}</p>
-            <p class="motivo">{{ p.motivo }}</p>
+            <p class="titulo">
+              {{ t.titulo }}
+              @if (t.versao > 1) {
+                <span class="selo-versao">Reenviado · versão {{ t.versao }}</span>
+              }
+            </p>
+            <p class="detalhe">
+              {{ t.autor }} · {{ t.curso }}{{ t.turma ? ' · ' + t.turma : '' }} ·
+              {{ t.versao > 1 ? 'reenviado' : 'enviado' }} {{ descreverQuando(t.ultimoEnvioEm) }}
+            </p>
           </div>
-          <a class="btn-corrigir" [routerLink]="['/corrigir', p.id]">Corrigir e reenviar</a>
+          <a class="btn-corrigir" [routerLink]="['/trabalho', t.id]">Avaliar</a>
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+@if (paraCorrigir.length > 0) {
+  <section class="bloco-ajustes" aria-label="Correções solicitadas">
+    <h2>Trabalhos que você enviou e foram devolvidos</h2>
+    <ul class="lista">
+      @for (t of paraCorrigir; track t.id) {
+        <li class="envio">
+          <div>
+            <p class="titulo">{{ t.titulo }}</p>
+            <p class="detalhe">{{ t.autor }} · devolvido {{ descreverQuando(t.atualizadoEm) }}</p>
+          </div>
+          <div class="acoes">
+            <a class="btn-secundario" [routerLink]="['/trabalho', t.id]">Ver conversa</a>
+            <a class="btn-corrigir" [routerLink]="['/corrigir', t.id]">Corrigir e reenviar</a>
+          </div>
         </li>
       }
     </ul>
@@ -29,31 +66,27 @@
 }
 
 <section class="recentes">
-  <h2>Envios recentes</h2>
+  <div class="topo">
+    <h2>Trabalhos recentes</h2>
+    <a class="btn-corrigir" routerLink="/enviar">Enviar TFC</a>
+  </div>
 
-  @if (recentes.length === 0) {
-    <p class="vazio">Você ainda não enviou nenhum TFC. Os envios aparecerão aqui.</p>
+  @if (carregando) {
+    <p class="vazio">Carregando…</p>
+  } @else if (recentes.length === 0) {
+    <p class="vazio">Ainda não há trabalhos. Os envios dos seus orientandos e os que você enviar aparecerão aqui.</p>
   } @else {
     <ul class="lista">
-      @for (envio of recentes; track envio.id) {
+      @for (t of recentes; track t.id) {
         <li class="envio">
-          <div>
-            <p class="titulo">{{ envio.titulo }}</p>
-            <p class="detalhe">{{ envio.detalhe }}</p>
-            @if (envio.motivo) {
-              <p class="motivo">Motivo: {{ envio.motivo }}</p>
-            }
-          </div>
-          <span
-            class="status"
-            [class.analise]="envio.status === 'Em análise'"
-            [class.ajustes]="envio.status === 'Ajustes solicitados'"
-            [class.aprovado]="envio.status === 'Aprovado'"
-            [class.reprovado]="envio.status === 'Reprovado'"
-                        [class.removido]="envio.status === 'Removido'"
-          >
-            {{ envio.status }}
-          </span>
+          <a class="info" [routerLink]="['/trabalho', t.id]">
+            <p class="titulo">{{ t.titulo }}</p>
+            <p class="detalhe">
+              {{ t.autor }} · {{ t.curso }}{{ t.turma ? ' · ' + t.turma : '' }} ·
+              {{ t.versao > 1 ? 'reenviado' : 'enviado' }} {{ descreverQuando(t.ultimoEnvioEm) }}
+            </p>
+          </a>
+          <span class="status" [class]="classeStatus(t.status)">{{ t.status }}</span>
         </li>
       }
     </ul>

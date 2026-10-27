@@ -12,7 +12,7 @@ export interface EventoEnvio {
   tipo: TipoEvento;
   em: string; // data em formato ISO
   por: string;
-  motivo?: string;
+  resumo?: string;
 }
 
 @Entity('envios')
@@ -23,9 +23,14 @@ export class Envio {
   @Column({ type: 'varchar', length: 150 })
   titulo: string;
 
+  // Alunos autores: os ids dão acesso ao trabalho, os nomes são para exibir
   @Column({ type: 'simple-json' })
-  alunos: string[];
+  alunoIds: string[];
 
+  @Column({ type: 'simple-json' })
+  alunosNomes: string[];
+
+  // Vêm do cadastro do aluno
   @Column({ type: 'varchar', length: 30 })
   turma: string;
 
@@ -38,29 +43,30 @@ export class Envio {
   @Column({ type: 'simple-json' })
   palavrasChave: string[];
 
+  @Index()
   @Column({ type: 'varchar', length: 36 })
   orientadorId: string;
 
   @Column({ type: 'varchar', length: 80 })
   orientadorNome: string;
 
+  // Quem fez o envio (aluno, professor ou coordenação)
   @Index()
   @Column({ type: 'varchar', length: 36 })
-  enviadoPorId: string;
+  criadoPorId: string;
 
   @Column({ type: 'varchar', length: 80 })
-  enviadoPorNome: string;
+  criadoPorNome: string;
+
+  @Column({ type: 'varchar', length: 20 })
+  criadoPorPapel: string;
 
   @Index()
-  @Column({ type: 'varchar', length: 20 })
+  @Column({ type: 'varchar', length: 25 })
   status: StatusEnvio;
 
   @Column({ type: 'integer', default: 1 })
   versao: number;
-
-  // Motivo da última devolução, reprovação ou remoção
-  @Column({ type: 'text', nullable: true })
-  motivo: string | null;
 
   @Column({ type: 'simple-json' })
   historico: EventoEnvio[];
@@ -82,6 +88,9 @@ export class Envio {
   // Data do envio mais recente (o original ou o último reenvio)
   @Column({ type: 'datetime' })
   ultimoEnvioEm: Date;
+
+  @Column({ type: 'datetime', nullable: true })
+  publicadoEm: Date | null;
 
   // Sobe a cada alteração: impede que duas pessoas sobrescrevam uma à outra
   @Column({ type: 'integer', default: 0 })

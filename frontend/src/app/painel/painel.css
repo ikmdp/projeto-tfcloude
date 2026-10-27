@@ -126,7 +126,7 @@ h2 {
   background: rgba(255, 107, 107, 0.12);
   color: #ff6b6b;
 }
-.ajustes {
+.bloco-ajustes {
   margin-bottom: 20px;
   padding: 22px 16px 12px;
   border: 1px solid rgba(224, 184, 74, 0.3);
@@ -134,7 +134,7 @@ h2 {
   background: #1f212b;
 }
 
-.ajustes h2 {
+.bloco-ajustes h2 {
   color: #e0b84a;
 }
 
@@ -172,4 +172,77 @@ h2 {
 .status.removido {
   background: rgba(142, 144, 163, 0.14);
   color: #8e90a3;
+}
+.status.espera {
+  background: rgba(176, 140, 255, 0.12);
+  color: #b08cff;
+}
+
+.erro-geral {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background: rgba(255, 107, 107, 0.1);
+  color: #ff8a8a;
+  font-size: 11px;
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.topo h2 {
+  margin: 0;
+}
+
+.info {
+  min-width: 0;
+  flex: 1;
+  color: inherit;
+  text-decoration: none;
+}
+
+.info:hover .titulo {
+  color: #9db0ff;
+}
+
+.acoes {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+}
+
+.btn-secundario {
+  padding: 9px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  color: #e4e5ee;
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.btn-secundario:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.fila {
+  margin-bottom: 20px;
+  padding: 22px 16px 12px;
+  border: 1px solid rgba(74, 105, 255, 0.35);
+  border-radius: 10px;
+  background: #1f212b;
+}
+
+.selo-versao {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: rgba(108, 188, 255, 0.14);
+  color: #6cbcff;
+  font-size: 9px;
+  font-weight: 600;
 }
