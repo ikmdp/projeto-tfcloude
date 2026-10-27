@@ -1,1 +1,40 @@
-/* You can add global styles to this file, and also import other style files */
+/* Etiquetas coloridas da situação de um trabalho ou de uma conta */
+.etq {
+  display: inline-block;
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.etq-professor {
+  background: rgba(224, 184, 74, 0.12);
+  color: #e0b84a;
+}
+
+.etq-correcao {
+  background: rgba(108, 188, 255, 0.12);
+  color: #6cbcff;
+}
+
+.etq-publicacao {
+  background: rgba(157, 176, 255, 0.14);
+  color: #9db0ff;
+}
+
+.etq-publicado {
+  background: rgba(92, 196, 92, 0.12);
+  color: #5cc45c;
+}
+
+.etq-reprovado {
+  background: rgba(255, 107, 107, 0.12);
+  color: #ff8a8a;
+}
+
+.etq-removido {
+  background: rgba(142, 144, 163, 0.14);
+  color: #a3a5b8;
+}
