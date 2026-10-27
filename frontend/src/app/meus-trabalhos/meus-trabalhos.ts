@@ -3,7 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { Sessao } from '../servicos/sessao';
 import { ResumoTrabalho, Trabalhos, classeStatus } from '../servicos/trabalhos';
-import { descreverQuando } from '../servicos/formatacao';
+import { descreverQuando } from '../servicos/apresentacao';
 import { mensagemErro } from '../servicos/erros';
 
 /** Início do aluno: acompanha os próprios trabalhos. */
