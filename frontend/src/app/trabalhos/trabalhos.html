@@ -1,0 +1,142 @@
+<header class="cabecalho">
+  <div>
+    <p class="secao">{{ ehProfessor ? 'PROFESSOR' : 'ALUNO' }}</p>
+    <h1>{{ ehProfessor ? 'Trabalhos' : 'Meus trabalhos' }}</h1>
+    <p class="subtitulo">
+      @if (ehProfessor) {
+        Avalie os trabalhos dos seus orientandos e acompanhe os que você enviou.
+      } @else {
+        Acompanhe os trabalhos em que você é autor(a), leia os comentários e corrija quando for pedido.
+      }
+    </p>
+  </div>
+  <a class="btn-principal" [routerLink]="base + '/enviar'">Enviar trabalho</a>
+</header>
+
+@if (aviso()) {
+  <p class="aviso" role="status">{{ aviso() }}</p>
+}
+
+<div class="abas" role="group" aria-label="Situação dos trabalhos">
+  @for (a of abas; track a.id) {
+    <button
+      type="button"
+      class="aba"
+      [class.ativa]="aba() === a.id"
+      [attr.aria-pressed]="aba() === a.id"
+      (click)="escolher(a.id)"
+    >
+      {{ a.rotulo }} ({{ grupos()[a.id].length }})
+    </button>
+  }
+</div>
+
+<section class="cartao">
+  @if (erro()) {
+    <div class="vazio">
+      <p>{{ erro() }}</p>
+      <button type="button" class="btn-cancelar" (click)="carregar()">Tentar de novo</button>
+    </div>
+  } @else if (carregando() && lista().length === 0) {
+    <div class="vazio"><p>Carregando...</p></div>
+  } @else if (lista().length === 0) {
+    <div class="vazio">
+      <p>{{ vazio().titulo }}</p>
+      <p class="dica">{{ vazio().dica }}</p>
+    </div>
+  } @else {
+    <ul class="lista">
+      @for (t of lista(); track t.id) {
+        <li class="trabalho">
+          <div class="linha">
+            <div class="info">
+              <p class="titulo">
+                {{ t.titulo }}
+                @if (t.versao > 1) {
+                  <span class="selo-versao">Versão {{ t.versao }}</span>
+                }
+              </p>
+              <p class="detalhe">{{ detalhe(t) }}</p>
+              <p class="detalhe">{{ responsaveis(t) }}</p>
+              <p class="detalhe espera">{{ quando(t) }}</p>
+              <p class="linha-status">
+                <span [class]="'etq ' + classe(t.status)">{{ t.status }}</span>
+                <span>{{ situacao(t) }}</span>
+              </p>
+              <button
+                type="button"
+                class="link-conversa"
+                (click)="alternarConversa(t.id)"
+                [attr.aria-expanded]="conversaId() === t.id"
+              >
+                {{ conversaId() === t.id ? 'Ocultar conversa e histórico' : 'Ver conversa e histórico' }}
+              </button>
+            </div>
+
+            <div class="acoes">
+              <button
+                type="button"
+                class="btn-acao"
+                [disabled]="baixandoId() === t.id"
+                (click)="baixar(t)"
+              >
+                {{ baixandoId() === t.id ? 'Baixando...' : 'Ler PDF' }}
+              </button>
+
+              @if (podeAvaliar(t)) {
+                <button type="button" class="btn-acao primario" (click)="abrirPainel(t, 'aprovar')">
+                  Aprovar
+                </button>
+                <button type="button" class="btn-acao" (click)="abrirPainel(t, 'correcao')">
+                  Pedir correção
+                </button>
+                <button type="button" class="btn-acao perigo" (click)="abrirPainel(t, 'reprovar')">
+                  Reprovar
+                </button>
+              }
+
+              @if (podeCorrigir(t)) {
+                <a class="btn-acao primario" [routerLink]="base + '/corrigir/' + t.id">
+                  Corrigir e reenviar
+                </a>
+              }
+            </div>
+          </div>
+
+          @if (conversaId() === t.id) {
+            <app-conversa [id]="t.id" [podeComentar]="podeComentar(t)" />
+          }
+
+          @if (painelId() === t.id) {
+            <div class="painel">
+              <label [attr.for]="'comentario-' + t.id">{{ tituloPainel() }}</label>
+              <textarea
+                [id]="'comentario-' + t.id"
+                name="comentario"
+                rows="3"
+                [(ngModel)]="comentario"
+                (input)="erroPainel.set('')"
+              ></textarea>
+              <p class="dica-painel">{{ dicaPainel() }}</p>
+              @if (erroPainel()) {
+                <p class="erro" role="alert">{{ erroPainel() }}</p>
+              }
+              <div class="painel-botoes">
+                <button
+                  type="button"
+                  class="btn-confirmar"
+                  [class.perigo]="painelAcao() === 'reprovar'"
+                  [disabled]="enviando()"
+                  (click)="confirmar(t)"
+                >
+                  {{ enviando() ? 'Enviando...' : textoBotao() }}
+                </button>
+                <button type="button" class="btn-cancelar" (click)="cancelarPainel()">Cancelar</button>
+              </div>
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

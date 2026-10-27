@@ -6,30 +6,36 @@
 .app {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 240px 1fr;
+  grid-template-columns: 220px minmax(0, 1fr);
   font-family: 'Inter', 'Segoe UI', sans-serif;
   background: #181a22;
   color: #fff;
 }
 
 .lateral {
+  position: sticky;
+  top: 0;
+  height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 24px 12px 20px;
+  padding: 14px 8px 12px;
+  overflow-y: auto;
+  box-sizing: border-box;
   background: #15161e;
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
 }
 
-.marca {
+.topo {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 12px;
-  margin-bottom: 32px;
-  padding: 0 8px;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 0 6px;
 }
 
 .selo {
-  padding: 4px 10px;
+  padding: 3px 10px;
   border-radius: 999px;
   background: rgba(92, 196, 92, 0.16);
   color: #8fd88f;
@@ -37,81 +43,106 @@
   font-weight: 600;
 }
 
+.selo.professor {
+  background: rgba(74, 105, 255, 0.2);
+  color: #a9b8ff;
+}
+
 .menu {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
 }
 
 .item {
-  display: block;
-  width: 100%;
-  padding: 11px 14px;
-  border-radius: 6px;
-  color: #c4c6d4;
-  font-size: 12px;
-  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 14px;
   text-decoration: none;
-  box-sizing: border-box;
 }
 
 .item:hover {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .item.ativo {
-  background: #6cbcff;
+  background: #8aa0ff;
   color: #0b1220;
-  font-weight: 600;
+  font-weight: 500;
 }
 
-.item:focus-visible {
+.item:focus-visible,
+.acao:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
 
-.rodape-lateral {
+.contador {
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e0b84a;
+  color: #1a1b26;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.item.ativo .contador {
+  background: #0b1220;
+  color: #8aa0ff;
+}
+
+.rodape {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   margin-top: auto;
-  padding-left: 8px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .usuario {
-  flex: 1;
-  margin: 0;
+  width: 100%;
+  margin: 0 0 4px;
+  padding: 0 12px;
+  box-sizing: border-box;
   overflow: hidden;
-  font-size: 11px;
-  color: #8e90a3;
+  font-size: 12px;
+  color: #a3a5b8;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.icone {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
+.acao {
+  width: 100%;
+  padding: 8px 12px;
   border: none;
+  border-radius: 8px;
   background: transparent;
-  color: #4a69ff;
+  color: #ff8a8a;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
   cursor: pointer;
 }
 
-.icone:hover {
-  color: #7d93ff;
-}
-
-.icone:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 2px;
+.acao:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffb0b0;
 }
 
 .conteudo {
+  width: 100%;
+  max-width: 1240px;
   min-width: 0;
-  padding: 48px 32px;
+  padding: 28px 36px;
   box-sizing: border-box;
 }
 
@@ -121,11 +152,16 @@
   }
 
   .lateral {
-    padding: 16px 12px 12px;
+    position: static;
+    height: auto;
+    padding: 12px;
+    border-right: none;
   }
 
-  .marca {
-    margin-bottom: 12px;
+  .topo {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 10px;
   }
 
   .menu {
@@ -134,11 +170,27 @@
   }
 
   .item {
+    padding: 8px 12px;
+  }
+
+  .rodape {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 10px;
+  }
+
+  .usuario {
+    width: auto;
+    margin: 0 8px 0 0;
+    padding: 0;
+  }
+
+  .acao {
     width: auto;
   }
 
-  .rodape-lateral {
-    margin-top: 12px;
-    padding-left: 0;
+  .conteudo {
+    padding: 20px 16px;
   }
 }

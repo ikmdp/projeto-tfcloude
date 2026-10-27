@@ -1,0 +1,49 @@
+.cabecalho {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 4px;
+}
+
+.btn-principal {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #4a69ff;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.btn-principal:hover {
+  background: #5d79ff;
+}
+
+.btn-principal:focus-visible,
+a.btn-acao:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+a.btn-acao {
+  display: inline-block;
+  text-decoration: none;
+}
+
+.linha-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  font-size: 11px;
+  color: #c4c6d4;
+}
+
+@media (max-width: 600px) {
+  .cabecalho {
+    flex-direction: column;
+  }
+}

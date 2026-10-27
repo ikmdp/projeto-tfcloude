@@ -1,40 +1,30 @@
 <div class="app">
   <aside class="lateral">
-    <div class="marca">
+    <div class="topo">
       <app-logo [tamanho]="48" />
-      <span class="selo">{{ rotulo }}</span>
+      <span class="selo" [class.professor]="papel === 'professor'">{{ rotulo }}</span>
     </div>
 
     <nav class="menu" aria-label="Menu principal">
-      @if (ehAluno) {
+      @for (item of itens; track item.rota) {
         <a
           class="item"
-          routerLink="/aluno"
+          [routerLink]="item.rota"
           routerLinkActive="ativo"
-          [routerLinkActiveOptions]="{ exact: true }"
+          [routerLinkActiveOptions]="{ exact: item.exato }"
           ariaCurrentWhenActive="page"
-        >Meus trabalhos</a>
-        <a class="item" routerLink="/aluno/enviar" routerLinkActive="ativo" ariaCurrentWhenActive="page">Enviar TFC</a>
-        <a class="item" routerLink="/aluno/acervo" routerLinkActive="ativo" ariaCurrentWhenActive="page">Consultar acervo</a>
-      } @else {
-        <a
-          class="item"
-          [routerLink]="inicio"
-          routerLinkActive="ativo"
-          [routerLinkActiveOptions]="{ exact: true }"
-          ariaCurrentWhenActive="page"
-        >Consultar acervo</a>
+        >
+          {{ item.rotulo }}
+          @if (item.contador && pendencias() > 0) {
+            <span class="contador" [attr.aria-label]="pendencias() + ' esperando uma ação'">{{ pendencias() }}</span>
+          }
+        </a>
       }
     </nav>
 
-    <div class="rodape-lateral">
-      <p class="usuario">{{ nome }}</p>
-      <button type="button" class="icone" aria-label="Sair da conta" (click)="sair()">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="8" r="4"></circle>
-          <path d="M4 21a8 8 0 0 1 16 0"></path>
-        </svg>
-      </button>
+    <div class="rodape">
+      <p class="usuario" [attr.title]="nome">{{ nome }}</p>
+      <button type="button" class="acao" (click)="sair()">Sair</button>
     </div>
   </aside>
 
