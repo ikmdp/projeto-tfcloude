@@ -1,312 +1,323 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Envio, Envios } from '../../servicos/envios';
-import { Catalogo } from '../../servicos/catalogo';
-import { Professores } from '../../servicos/professores';
-import { Atividades } from '../../servicos/atividades';
-import { Sessao } from '../../servicos/sessao';
+import { Conversa } from '../../conversa/conversa';
+import { AcervoApi } from '../../servicos/acervo-api';
+import { AlunoOpcao, EnviosApi, Opcao, Trabalho } from '../../servicos/envios-api';
+import { mensagemErro } from '../../servicos/erros';
 
-type Aba = 'acervo' | 'removidos';
+type Aba = 'publicados' | 'removidos';
+
+interface AlunoSelecionado {
+  id: string;
+  nome: string;
+}
 
 const MAX_PALAVRAS = 8;
 const MAX_ALUNOS = 6;
 const TURNOS = ['Manhã', 'Tarde', 'Noite', 'Integral'];
 
+/** Tira acentos e maiúsculas: "Energía" e "energia" contam como iguais. */
+function normalizar(texto: string): string {
+  return texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
 @Component({
   selector: 'app-admin-acervo',
-  imports: [FormsModule],
+  imports: [FormsModule, Conversa],
   templateUrl: './admin-acervo.html',
   styleUrl: './admin-acervo.css',
 })
 export class AdminAcervo implements OnInit {
-  private envios = inject(Envios);
-  private catalogo = inject(Catalogo);
-  private cadastroProfessores = inject(Professores);
-  private atividades = inject(Atividades);
-  private sessao = inject(Sessao);
+  private api = inject(EnviosApi);
+  private acervoApi = inject(AcervoApi);
+  private ehNavegador = isPlatformBrowser(inject(PLATFORM_ID));
 
-  aba: Aba = 'acervo';
-  consulta = '';
-  cursoAtual = 'Todos';
-  opcoes = ['Todos', ...this.catalogo.listarCursos()];
+  aba = signal<Aba>('publicados');
+  publicados = signal<Trabalho[]>([]);
+  removidos = signal<Trabalho[]>([]);
+  consulta = signal('');
+  cursoAtual = signal('Todos');
+  opcoes = signal<string[]>(['Todos']);
 
-  noAcervo: Envio[] = [];
-  removidos: Envio[] = [];
-  lista: Envio[] = [];
+  lista = computed(() => {
+    const base = this.aba() === 'publicados' ? this.publicados() : this.removidos();
+    const curso = this.cursoAtual();
+    const termos = normalizar(this.consulta()).split(/\s+/).filter(Boolean);
 
-  aviso = '';
+    return base.filter((t) => {
+      if (curso !== 'Todos' && t.curso !== curso) return false;
+      if (termos.length === 0) return true;
+
+      const texto = normalizar(
+        [
+          t.titulo,
+          ...t.alunos,
+          t.curso,
+          t.turma,
+          t.turno,
+          t.orientador,
+          t.criadoPor,
+          ...t.palavrasChave,
+        ].join(' '),
+      );
+      return termos.every((x) => texto.includes(x));
+    });
+  });
+
+  carregando = signal(true);
+  erro = signal('');
+  aviso = signal('');
+  baixandoId = signal<string | null>(null);
+  conversaId = signal<string | null>(null);
 
   // ---------- Edição ----------
-  editandoId: string | null = null;
+  editandoId = signal<string | null>(null);
+  carregandoEdicao = signal(false);
+  erroEdicao = signal('');
+  salvando = signal(false);
   edTitulo = '';
-  edAlunos = '';
   edTurma = '';
   edTurno = '';
   edCurso = '';
-  edOrientador = '';
+  edOrientadorId = '';
   edPalavras = '';
-  erroEdicao = '';
-  cursosEdicao: string[] = [];
-  turnosEdicao: string[] = [];
-  professoresEdicao: string[] = [];
-  private original: Envio | null = null;
+  edAlunos = signal<AlunoSelecionado[]>([]);
+
+  cursosEdicao = signal<string[]>([]);
+  turnosEdicao = signal<string[]>(TURNOS);
+  orientadoresEdicao = signal<Opcao[]>([]);
+  private alunosBase = signal<AlunoOpcao[]>([]);
+  alunosDisponiveis = computed(() => {
+    const escolhidos = new Set(this.edAlunos().map((a) => a.id));
+    return this.alunosBase().filter((a) => !escolhidos.has(a.id));
+  });
+  private listasProntas = false;
+  private cursosBase: string[] = [];
+  private orientadoresBase: Opcao[] = [];
 
   // ---------- Remoção ----------
-  removendoId: string | null = null;
+  removendoId = signal<string | null>(null);
+  erroRemocao = signal('');
+  removendo = signal(false);
   motivoRemocao = '';
-  erroRemocao = '';
 
-  ngOnInit() {
-    this.carregar();
+  async ngOnInit() {
+    if (!this.ehNavegador) return;
+
+    // Os filtros de curso são um detalhe: se falharem, o resto continua funcionando
+    this.acervoApi
+      .cursos()
+      .then((cursos) => this.opcoes.set(['Todos', ...cursos]))
+      .catch(() => undefined);
+
+    await this.carregar();
   }
 
-  private get nomeAdmin(): string {
-    return this.sessao.usuario?.nome ?? 'Coordenação';
+  async carregar() {
+    this.carregando.set(true);
+    this.erro.set('');
+
+    try {
+      const [publicados, removidos] = await Promise.all([
+        this.api.listar('Publicado'),
+        this.api.listar('Removido'),
+      ]);
+      this.publicados.set(publicados);
+      this.removidos.set(removidos);
+    } catch (erro) {
+      this.erro.set(mensagemErro(erro, 'Não foi possível carregar o acervo.'));
+    } finally {
+      this.carregando.set(false);
+    }
   }
 
-  // ---------- Lista ----------
   trocarAba(aba: Aba) {
-    this.aba = aba;
-    this.aviso = '';
+    this.aba.set(aba);
+    this.aviso.set('');
     this.fecharPaineis();
-    this.filtrar();
   }
 
-  escolherCurso(curso: string) {
-    this.cursoAtual = curso;
-    this.filtrar();
+  detalhe(t: Trabalho): string {
+    const ano = new Date(t.publicadoEm ?? t.enviadoEm).getFullYear();
+    return [t.autor, t.curso, t.turma, t.turno, String(ano)].filter(Boolean).join(' · ');
   }
 
-  filtrar() {
-    const base = this.aba === 'acervo' ? this.noAcervo : this.removidos;
-    const palavras = this.normalizar(this.consulta).split(/\s+/).filter(Boolean);
-
-    this.lista = base.filter((e) => {
-      if (this.cursoAtual !== 'Todos' && e.curso !== this.cursoAtual) return false;
-      if (!palavras.length) return true;
-
-      const texto = this.normalizar(
-        [
-          e.titulo,
-          ...e.alunos,
-          e.autor,
-          e.curso,
-          e.turma,
-          e.turno,
-          e.orientador ?? '',
-          e.enviadoPor,
-          ...(e.palavrasChave ?? []),
-        ].join(' '),
-      );
-      return palavras.every((p) => texto.includes(p));
-    });
+  responsaveis(t: Trabalho): string {
+    return `Orientador(a): ${t.orientador} · Enviado por: ${t.criadoPor}`;
   }
 
-  detalhe(e: Envio): string {
-    const ano = new Date(e.enviadoEm).getFullYear();
-    const turma = e.turma ? ` · ${e.turma}` : '';
-    const turno = e.turno ? ` · ${e.turno}` : '';
-    return `${e.autor} · ${e.curso}${turma}${turno} · ${ano}`;
+  alternarConversa(id: string) {
+    this.conversaId.set(this.conversaId() === id ? null : id);
   }
 
-  responsaveis(e: Envio): string {
-    return `Orientador(a): ${e.orientador || 'não informado'} · Enviado por: ${e.enviadoPor || 'não informado'}`;
+  async baixar(t: Trabalho) {
+    if (this.baixandoId()) return;
+
+    this.baixandoId.set(t.id);
+    try {
+      await this.api.baixar(t.id, t.titulo);
+    } catch {
+      this.erro.set('Não foi possível baixar o arquivo. Tente novamente.');
+    } finally {
+      this.baixandoId.set(null);
+    }
   }
 
   // ---------- Editar ----------
-  iniciarEdicao(e: Envio) {
+  async iniciarEdicao(t: Trabalho) {
     this.fecharPaineis();
-    this.original = e;
-    this.editandoId = e.id;
-    this.edTitulo = e.titulo;
-    this.edAlunos = e.alunos.join('\n');
-    this.edTurma = e.turma;
-    this.edTurno = e.turno;
-    this.edCurso = e.curso;
-    this.edOrientador = e.orientador ?? '';
-    this.edPalavras = (e.palavrasChave ?? []).join(', ');
-    this.erroEdicao = '';
+    this.editandoId.set(t.id);
+    this.erroEdicao.set('');
 
-    // Mantém nas listas o que o trabalho já tem, mesmo que tenha saído do cadastro
-    const cursos = this.catalogo.listarCursos();
-    this.cursosEdicao = cursos.includes(e.curso) ? cursos : [...cursos, e.curso];
+    this.edTitulo = t.titulo;
+    this.edTurma = t.turma;
+    this.edTurno = t.turno;
+    this.edCurso = t.curso;
+    this.edOrientadorId = t.orientadorId;
+    this.edPalavras = t.palavrasChave.join(', ');
+    this.edAlunos.set(t.alunoIds.map((id, i) => ({ id, nome: t.alunos[i] ?? 'Aluno(a)' })));
 
-    this.turnosEdicao = e.turno && !TURNOS.includes(e.turno) ? [...TURNOS, e.turno] : [...TURNOS];
+    this.carregandoEdicao.set(true);
+    try {
+      if (!this.listasProntas) {
+        const [orientadores, alunos, cursos] = await Promise.all([
+          this.api.orientadores(),
+          this.api.alunosOpcoes(),
+          this.acervoApi.cursos(),
+        ]);
+        this.orientadoresBase = orientadores;
+        this.alunosBase.set(alunos);
+        this.cursosBase = cursos;
+        this.listasProntas = true;
+      }
 
-    const professores = this.cadastroProfessores.listar().map((p) => p.nome);
-    this.professoresEdicao =
-      !e.orientador || professores.includes(e.orientador)
-        ? professores
-        : [...professores, e.orientador];
+      // Mantém nas listas o que o trabalho já tem, mesmo que tenha saído do cadastro
+      this.cursosEdicao.set(
+        this.cursosBase.includes(t.curso) ? this.cursosBase : [...this.cursosBase, t.curso],
+      );
+      this.orientadoresEdicao.set(
+        this.orientadoresBase.some((o) => o.id === t.orientadorId)
+          ? this.orientadoresBase
+          : [...this.orientadoresBase, { id: t.orientadorId, nome: t.orientador }],
+      );
+      this.turnosEdicao.set(TURNOS.includes(t.turno) || !t.turno ? TURNOS : [...TURNOS, t.turno]);
+    } catch (erro) {
+      this.erroEdicao.set(mensagemErro(erro, 'Não foi possível carregar as listas.'));
+    } finally {
+      this.carregandoEdicao.set(false);
+    }
   }
 
   cancelarEdicao() {
-    this.editandoId = null;
-    this.original = null;
-    this.erroEdicao = '';
+    this.editandoId.set(null);
+    this.erroEdicao.set('');
   }
 
-  salvarEdicao() {
-    const envio = this.original;
-    if (!envio) return;
+  adicionarAlunoEdicao(id: string) {
+    if (!id || this.edAlunos().length >= MAX_ALUNOS) return;
+
+    const aluno = this.alunosBase().find((a) => a.id === id);
+    if (!aluno) return;
+
+    this.edAlunos.set([...this.edAlunos(), { id: aluno.id, nome: aluno.nome }]);
+    this.erroEdicao.set('');
+  }
+
+  removerAlunoEdicao(id: string) {
+    this.edAlunos.set(this.edAlunos().filter((a) => a.id !== id));
+  }
+
+  async salvarEdicao() {
+    const id = this.editandoId();
+    if (!id || this.salvando()) return;
 
     const titulo = this.edTitulo.trim().replace(/\s+/g, ' ');
     const turma = this.edTurma.trim().replace(/\s+/g, ' ');
-    const alunos = this.separarAlunos(this.edAlunos);
     const palavras = this.separarPalavras(this.edPalavras);
 
-    if (titulo.length < 5) {
-      this.erroEdicao = 'Informe o título do trabalho.';
-      return;
-    }
-    if (alunos.length === 0) {
-      this.erroEdicao = 'Informe o nome de pelo menos um aluno.';
-      return;
-    }
-    if (alunos.length > MAX_ALUNOS) {
-      this.erroEdicao = `O trabalho pode ter no máximo ${MAX_ALUNOS} alunos.`;
-      return;
-    }
-    if (alunos.some((a) => a.length < 3)) {
-      this.erroEdicao = 'Cada nome de aluno precisa ter pelo menos 3 letras.';
-      return;
-    }
-    if (new Set(alunos.map((a) => this.normalizar(a))).size !== alunos.length) {
-      this.erroEdicao = 'Há alunos com o mesmo nome.';
-      return;
-    }
+    if (titulo.length < 5) return this.erroEdicao.set('Informe o título do trabalho.');
+    if (this.edAlunos().length === 0) return this.erroEdicao.set('Informe pelo menos um aluno.');
+    if (turma.length < 2) return this.erroEdicao.set('Informe a turma (ex: 3º A).');
+    if (!this.edOrientadorId) return this.erroEdicao.set('Selecione o professor orientador(a).');
+    if (palavras.length === 0) return this.erroEdicao.set('Informe pelo menos uma palavra-chave.');
 
-    // Trabalhos antigos podem não ter turma: nesse caso ela pode continuar vazia
-    const turmaOk = turma.length >= 2 || (turma === '' && envio.turma === '');
-    if (!turmaOk) {
-      this.erroEdicao = 'Informe a turma (ex: 3º A).';
-      return;
-    }
+    this.salvando.set(true);
+    this.erroEdicao.set('');
 
-    if (!this.edOrientador) {
-      this.erroEdicao = 'Selecione o professor orientador(a).';
-      return;
-    }
-    if (palavras.length === 0) {
-      this.erroEdicao = 'Informe pelo menos uma palavra-chave.';
-      return;
-    }
-
-    const mudou: string[] = [];
-    if (titulo !== envio.titulo) mudou.push('título');
-    if (alunos.join('|') !== envio.alunos.join('|')) mudou.push('alunos');
-    if (turma !== envio.turma) mudou.push('turma');
-    if (this.edTurno !== envio.turno) mudou.push('turno');
-    if (this.edCurso !== envio.curso) mudou.push('curso');
-    if (this.edOrientador !== (envio.orientador ?? '')) mudou.push('orientador');
-    if (palavras.join('|') !== (envio.palavrasChave ?? []).join('|')) mudou.push('palavras-chave');
-
-    if (mudou.length === 0) {
-      this.erroEdicao = 'Nenhuma alteração foi feita.';
-      return;
-    }
-
-    const resumo = `Alterou: ${mudou.join(', ')}`;
-    const atualizado = this.envios.editar(
-      envio.id,
-      {
+    try {
+      await this.api.editar(id, {
         titulo,
-        curso: this.edCurso,
-        orientador: this.edOrientador,
+        orientadorId: this.edOrientadorId,
         palavrasChave: palavras,
-        alunos,
+        alunoIds: this.edAlunos().map((a) => a.id),
+        curso: this.edCurso,
         turma,
         turno: this.edTurno,
-      },
-      this.nomeAdmin,
-      resumo,
-    );
-
-    if (!atualizado) {
-      this.erroEdicao = 'Este trabalho não está mais no acervo.';
-      this.carregar();
-      return;
+      });
+      this.aviso.set(`"${titulo}" foi atualizado.`);
+      this.cancelarEdicao();
+      await this.carregar();
+    } catch (erro) {
+      this.erroEdicao.set(mensagemErro(erro));
+    } finally {
+      this.salvando.set(false);
     }
-
-    this.atividades.registrar(this.nomeAdmin, 'Trabalho editado', `${titulo} · ${resumo}`);
-    this.aviso = `"${titulo}" foi atualizado.`;
-    this.cancelarEdicao();
-    this.carregar();
   }
 
   // ---------- Remover e restaurar ----------
-  iniciarRemocao(e: Envio) {
+  iniciarRemocao(t: Trabalho) {
     this.fecharPaineis();
-    this.removendoId = e.id;
+    this.removendoId.set(t.id);
     this.motivoRemocao = '';
-    this.erroRemocao = '';
+    this.erroRemocao.set('');
   }
 
   cancelarRemocao() {
-    this.removendoId = null;
+    this.removendoId.set(null);
     this.motivoRemocao = '';
-    this.erroRemocao = '';
+    this.erroRemocao.set('');
   }
 
-  confirmarRemocao(e: Envio) {
+  async confirmarRemocao(t: Trabalho) {
     const motivo = this.motivoRemocao.trim();
     if (motivo.length < 10) {
-      this.erroRemocao = 'Informe o motivo da remoção (mínimo de 10 caracteres).';
+      this.erroRemocao.set('Informe o motivo da remoção (mínimo de 10 caracteres).');
       return;
     }
+    if (this.removendo()) return;
 
-    const removido = this.envios.removerDoAcervo(e.id, this.nomeAdmin, motivo);
-    if (!removido) {
+    this.removendo.set(true);
+    try {
+      await this.api.remover(t.id, motivo);
+      this.aviso.set(`"${t.titulo}" foi removido do acervo.`);
       this.cancelarRemocao();
-      this.carregar();
-      return;
+      await this.carregar();
+    } catch (erro) {
+      this.erroRemocao.set(mensagemErro(erro));
+    } finally {
+      this.removendo.set(false);
     }
-
-    this.atividades.registrar(
-      this.nomeAdmin,
-      'Trabalho removido do acervo',
-      `${e.titulo} · ${e.autor}`,
-    );
-    this.aviso = `"${e.titulo}" foi removido do acervo.`;
-    this.cancelarRemocao();
-    this.carregar();
   }
 
-  restaurar(e: Envio) {
-    const restaurado = this.envios.restaurarAoAcervo(e.id, this.nomeAdmin);
-    if (!restaurado) {
-      this.carregar();
-      return;
+  async restaurar(t: Trabalho) {
+    try {
+      await this.api.restaurar(t.id);
+      this.aviso.set(`"${t.titulo}" voltou ao acervo.`);
+      await this.carregar();
+    } catch (erro) {
+      this.erro.set(mensagemErro(erro));
     }
-
-    this.atividades.registrar(
-      this.nomeAdmin,
-      'Trabalho restaurado ao acervo',
-      `${e.titulo} · ${e.autor}`,
-    );
-    this.aviso = `"${e.titulo}" voltou ao acervo.`;
-    this.carregar();
   }
 
   // ---------- Internos ----------
-  private carregar() {
-    const todos = this.envios.listarTodos();
-    this.noAcervo = todos.filter((e) => e.status === 'Aprovado');
-    this.removidos = todos.filter((e) => e.status === 'Removido');
-    this.filtrar();
-  }
-
   private fecharPaineis() {
     this.cancelarEdicao();
     this.cancelarRemocao();
-  }
-
-  /** Um nome por linha. */
-  private separarAlunos(texto: string): string[] {
-    return texto
-      .split(/\r?\n/)
-      .map((n) => n.trim().replace(/\s+/g, ' '))
-      .filter((n) => n.length > 0);
+    this.conversaId.set(null);
   }
 
   /** "iot, sensores ; energia" vira ['iot', 'sensores', 'energia'], sem repetidas. */
@@ -315,17 +326,9 @@ export class AdminAcervo implements OnInit {
     for (const parte of texto.split(/[,;]/)) {
       const palavra = parte.trim().replace(/\s+/g, ' ');
       if (!palavra) continue;
-      if (resultado.some((p) => p.toLowerCase() === palavra.toLowerCase())) continue;
+      if (resultado.some((p) => normalizar(p) === normalizar(palavra))) continue;
       resultado.push(palavra);
     }
     return resultado.slice(0, MAX_PALAVRAS);
-  }
-
-  /** Tira acentos e maiúsculas: "Energía" e "energia" contam como iguais. */
-  private normalizar(texto: string): string {
-    return texto
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase();
   }
 }

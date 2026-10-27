@@ -2,28 +2,28 @@
 <h1>Gerenciar acervo</h1>
 <p class="subtitulo">Edite os dados dos trabalhos aprovados ou retire um trabalho do acervo.</p>
 
-@if (aviso) {
-  <p class="aviso" role="status">{{ aviso }}</p>
+@if (aviso()) {
+  <p class="aviso" role="status">{{ aviso() }}</p>
 }
 
 <div class="abas" role="group" aria-label="Situação dos trabalhos">
   <button
     type="button"
     class="aba"
-    [class.ativa]="aba === 'acervo'"
-    [attr.aria-pressed]="aba === 'acervo'"
-    (click)="trocarAba('acervo')"
+    [class.ativa]="aba() === 'publicados'"
+    [attr.aria-pressed]="aba() === 'publicados'"
+    (click)="trocarAba('publicados')"
   >
-    No acervo ({{ noAcervo.length }})
+    No acervo ({{ publicados().length }})
   </button>
   <button
     type="button"
     class="aba"
-    [class.ativa]="aba === 'removidos'"
-    [attr.aria-pressed]="aba === 'removidos'"
+    [class.ativa]="aba() === 'removidos'"
+    [attr.aria-pressed]="aba() === 'removidos'"
     (click)="trocarAba('removidos')"
   >
-    Removidos ({{ removidos.length }})
+    Removidos ({{ removidos().length }})
   </button>
 </div>
 
@@ -33,20 +33,20 @@
     id="busca"
     type="search"
     placeholder="Buscar por título, aluno, professor, turma ou tema..."
-    [ngModel]="consulta"
-    (ngModelChange)="consulta = $event; filtrar()"
+    [ngModel]="consulta()"
+    (ngModelChange)="consulta.set($event)"
     autocomplete="off"
   />
 </div>
 
 <div class="filtros" role="group" aria-label="Filtrar por curso">
-  @for (curso of opcoes; track curso) {
+  @for (curso of opcoes(); track curso) {
     <button
       type="button"
       class="filtro"
-      [class.ativo]="cursoAtual === curso"
-      [attr.aria-pressed]="cursoAtual === curso"
-      (click)="escolherCurso(curso)"
+      [class.ativo]="cursoAtual() === curso"
+      [attr.aria-pressed]="cursoAtual() === curso"
+      (click)="cursoAtual.set(curso)"
     >
       {{ curso }}
     </button>
@@ -54,9 +54,9 @@
 </div>
 
 <section class="cartao">
-  @if (lista.length === 0) {
+  @if (lista().length === 0) {
     <div class="vazio">
-      @if (aba === 'acervo') {
+      @if (aba() === 'publicados') {
         <p>Nenhum trabalho encontrado.</p>
         <p class="dica">Os trabalhos aprovados na fila de avaliação aparecem aqui.</p>
       } @else {
@@ -66,20 +66,17 @@
     </div>
   } @else {
     <ul class="lista">
-      @for (e of lista; track e.id) {
+      @for (e of lista(); track e.id) {
         <li class="trabalho">
           <div class="linha">
             <div class="info">
               <p class="titulo">{{ e.titulo }}</p>
               <p class="detalhe">{{ detalhe(e) }}</p>
               <p class="detalhe">{{ responsaveis(e) }}</p>
-              @if (aba === 'removidos' && e.motivo) {
-                <p class="motivo">Motivo da remoção: {{ e.motivo }}</p>
-              }
             </div>
 
             <div class="acoes">
-              @if (aba === 'acervo') {
+              @if (aba() === 'publicados') {
                 <button type="button" class="btn-acao" (click)="iniciarEdicao(e)">Editar</button>
                 <button type="button" class="btn-acao perigo" (click)="iniciarRemocao(e)">Remover</button>
               } @else {
@@ -88,7 +85,7 @@
             </div>
           </div>
 
-          @if (editandoId === e.id) {
+          @if (editandoId() === e.id) {
             <form class="painel" (ngSubmit)="salvarEdicao()">
               <label for="ed-titulo">Título do trabalho</label>
               <input
@@ -96,18 +93,27 @@
                 name="edTitulo"
                 type="text"
                 [(ngModel)]="edTitulo"
-                (input)="erroEdicao = ''"
+                (input)="erroEdicao.set('')"
               />
 
               <label for="ed-alunos">Aluno(s) autor(es)</label>
-              <textarea
-                id="ed-alunos"
-                name="edAlunos"
-                rows="3"
-                [(ngModel)]="edAlunos"
-                (input)="erroEdicao = ''"
-              ></textarea>
-              <p class="dica-painel dica-campo">Um aluno por linha (máximo de 6).</p>
+              <div class="alunos-edicao">
+                @for (a of edAlunos(); track a.id) {
+                  <span class="tag-aluno">
+                    {{ a.nome }}
+                    <button type="button" (click)="removerAlunoEdicao(a.id)">×</button>
+                  </span>
+                }
+              </div>
+              @if (alunosDisponiveis().length > 0 && edAlunos().length < 6) {
+                <select (change)="adicionarAlunoEdicao($any($event.target).value); $any($event.target).value = ''">
+                  <option value="">Adicionar aluno...</option>
+                  @for (aluno of alunosDisponiveis(); track aluno.id) {
+                    <option [value]="aluno.id">{{ aluno.nome }}</option>
+                  }
+                </select>
+              }
+              <p class="dica-painel dica-campo">Até 6 alunos.</p>
 
               <div class="duas-colunas">
                 <div>
@@ -118,7 +124,7 @@
                     type="text"
                     placeholder="Ex: 3º A"
                     [(ngModel)]="edTurma"
-                    (input)="erroEdicao = ''"
+                    (input)="erroEdicao.set('')"
                     autocomplete="off"
                   />
                 </div>
@@ -127,10 +133,7 @@
                   <label for="ed-turno">Turno</label>
                   <div class="campo-select">
                     <select id="ed-turno" name="edTurno" [(ngModel)]="edTurno">
-                      @if (!edTurno) {
-                        <option value="">Não informado</option>
-                      }
-                      @for (t of turnosEdicao; track t) {
+                      @for (t of turnosEdicao(); track t) {
                         <option [value]="t">{{ t }}</option>
                       }
                     </select>
@@ -146,7 +149,7 @@
                   <label for="ed-curso">Curso</label>
                   <div class="campo-select">
                     <select id="ed-curso" name="edCurso" [(ngModel)]="edCurso">
-                      @for (c of cursosEdicao; track c) {
+                      @for (c of cursosEdicao(); track c) {
                         <option [value]="c">{{ c }}</option>
                       }
                     </select>
@@ -162,12 +165,12 @@
                     <select
                       id="ed-orientador"
                       name="edOrientador"
-                      [(ngModel)]="edOrientador"
-                      (ngModelChange)="erroEdicao = ''"
+                      [(ngModel)]="edOrientadorId"
+                      (ngModelChange)="erroEdicao.set('')"
                     >
                       <option value="">Selecione</option>
-                      @for (p of professoresEdicao; track p) {
-                        <option [value]="p">{{ p }}</option>
+                      @for (p of orientadoresEdicao(); track p.id) {
+                        <option [value]="p.id">{{ p.nome }}</option>
                       }
                     </select>
                     <svg class="seta" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -183,11 +186,11 @@
                 name="edPalavras"
                 type="text"
                 [(ngModel)]="edPalavras"
-                (input)="erroEdicao = ''"
+                (input)="erroEdicao.set('')"
               />
 
-              @if (erroEdicao) {
-                <p class="erro" role="alert">{{ erroEdicao }}</p>
+              @if (erroEdicao()) {
+                <p class="erro" role="alert">{{ erroEdicao() }}</p>
               }
 
               <div class="painel-botoes">
@@ -197,22 +200,22 @@
             </form>
           }
 
-          @if (removendoId === e.id) {
+          @if (removendoId() === e.id) {
             <div class="painel">
               <label for="motivo-remocao">Motivo da remoção</label>
               <textarea
                 id="motivo-remocao"
                 rows="3"
                 [(ngModel)]="motivoRemocao"
-                (input)="erroRemocao = ''"
+                (input)="erroRemocao.set('')"
                 placeholder="Ex: Trabalho enviado com o arquivo errado. O professor vai reenviar."
               ></textarea>
               <p class="dica-painel">
                 O trabalho sai do acervo e o professor que o enviou vê este motivo no painel dele.
                 Você pode restaurá-lo depois.
               </p>
-              @if (erroRemocao) {
-                <p class="erro" role="alert">{{ erroRemocao }}</p>
+              @if (erroRemocao()) {
+                <p class="erro" role="alert">{{ erroRemocao() }}</p>
               }
               <div class="painel-botoes">
                 <button type="button" class="btn-confirmar perigo" (click)="confirmarRemocao(e)">
