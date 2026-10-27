@@ -156,3 +156,14 @@ h2 {
   background: rgba(142, 144, 163, 0.14);
   color: #8e90a3;
 }
+@media (min-width: 1001px) {
+  .estatisticas {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.erro {
+  margin: 0 0 12px;
+  font-size: 12px;
+  color: #ff8a8a;
+}

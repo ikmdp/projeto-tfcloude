@@ -1,10 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { Component, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
-import { Sessao } from '../../servicos/sessao';
-import { Envios } from '../../servicos/envios';
 import { Logo } from '../../logo/logo';
+import { Auth } from '../../servicos/auth';
+import { ContadorFila } from '../../servicos/contador-fila';
 
 @Component({
   selector: 'app-admin-layout',
@@ -14,31 +15,29 @@ import { Logo } from '../../logo/logo';
 })
 export class AdminLayout {
   private router = inject(Router);
-  private sessao = inject(Sessao);
-  private envios = inject(Envios);
+  private auth = inject(Auth);
+  private contador = inject(ContadorFila);
+  private ehNavegador = isPlatformBrowser(inject(PLATFORM_ID));
 
-  naFila = 0;
+  naFila = this.contador.total;
 
   constructor() {
-    this.atualizarFila();
+    if (!this.ehNavegador) return;
 
-    // A cada troca de tela, confere de novo quantos trabalhos aguardam avaliação
+    void this.contador.atualizar();
+
+    // A cada troca de tela, confere de novo quantos trabalhos esperam publicação
     this.router.events
       .pipe(
         filter((evento) => evento instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.atualizarFila());
+      .subscribe(() => void this.contador.atualizar());
   }
 
   /** Encerra a sessão e volta para a tela inicial. */
   sair() {
-    this.sessao.sair();
-    this.router.navigate(['/']);
-  }
-
-
-  private atualizarFila() {
-    this.naFila = this.envios.listarEmAnalise().length;
+    this.auth.sair();
+    void this.router.navigate(['/']);
   }
 }
