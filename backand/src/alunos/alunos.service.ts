@@ -4,7 +4,6 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CursosService } from '../cursos/cursos.service.js';
@@ -26,7 +25,8 @@ export function paraAluno(u: Usuario) {
   return {
     id: u.id,
     nome: u.nome,
-    email: u.email,
+    email: u.email, // e-mail institucional (o de entrada)
+    emailPessoal: u.emailPessoal, // mantido por compatibilidade; novos cadastros não usam
     curso: u.curso,
     turma: u.turma,
     turno: u.turno,
@@ -42,7 +42,6 @@ export class AlunosService {
     private readonly usuarios: UsuariosService,
     private readonly email: EmailService,
     private readonly cursos: CursosService,
-    private readonly config: ConfigService,
   ) {}
 
   async listar() {
@@ -53,7 +52,7 @@ export class AlunosService {
     return lista.map(paraAluno);
   }
 
-  /** Lista enxuta para escolher os autores de um trabalho. */
+  /** Lista enxuta para escolher os autores de um trabalho (sem nenhum e-mail). */
   async opcoes() {
     const lista = await this.repo.find({
       where: { papel: 'aluno', ativo: true },
@@ -63,11 +62,10 @@ export class AlunosService {
   }
 
   async cadastrar(dto: CriarAlunoDto) {
-    const emailAdmin = (this.config.get<string>('ADMIN_EMAIL') ?? 'admin@gmail.com')
-      .trim()
-      .toLowerCase();
-    if (dto.email === emailAdmin) {
-      throw new BadRequestException('Este e-mail é da coordenação e não pode ser cadastrado como aluno(a).');
+    if (dto.email === this.usuarios.emailChefe) {
+      throw new BadRequestException(
+        'Este e-mail é da coordenação e não pode ser cadastrado como aluno(a).',
+      );
     }
 
     const curso = await this.cursos.resolver(dto.curso);
@@ -80,26 +78,26 @@ export class AlunosService {
         );
       }
       if (usuario.ativo && usuario.papel === 'aluno') {
-        throw new ConflictException('Este e-mail já está cadastrado como aluno(a).');
+        throw new ConflictException('Este e-mail já está cadastrado para um aluno(a).');
       }
       if (usuario.ativo && usuario.papel === 'professor') {
         throw new ConflictException('Este e-mail pertence a um professor(a) cadastrado(a).');
       }
 
-      // Era visitante, ou uma conta removida. Vira aluno e a senha antiga é apagada:
-      // quem se cadastrou antes com este e-mail não ganha acesso, só o dono do e-mail
-      // consegue criar uma senha nova pelo link.
-      const novaVersao = usuario.sessaoVersao + 1;
+      // Aluno removido que volta (ou visitante): reativa a conta e apaga a senha antiga.
+      // Só quem recebe o link novo consegue criar uma senha.
       const dados = {
         nome: dto.nome,
         papel: 'aluno' as const,
+        emailPessoal: null,
+        chefe: false,
         curso,
         turma: dto.turma,
         turno: dto.turno,
-        ativo: true,
         ativadoEm: null,
+        ativo: true,
         tokenExpira: null,
-        sessaoVersao: novaVersao,
+        sessaoVersao: usuario.sessaoVersao + 1,
       };
       await this.repo.update(usuario.id, { ...dados, senhaHash: null, tokenHash: null });
       Object.assign(usuario, dados);
@@ -109,6 +107,7 @@ export class AlunosService {
           this.repo.create({
             nome: dto.nome,
             email: dto.email,
+            emailPessoal: null,
             papel: 'aluno',
             curso,
             turma: dto.turma,
@@ -142,7 +141,7 @@ export class AlunosService {
     return this.enviarConvite(usuario);
   }
 
-  /** Devolve nome e e-mail, para o registro de atividades. */
+  /** Devolve nome e e-mail institucional, para o registro de atividades. */
   async remover(id: string) {
     const usuario = await this.repo.findOne({ where: { id, papel: 'aluno', ativo: true } });
     if (!usuario) throw new NotFoundException('Aluno(a) não encontrado(a).');
@@ -158,20 +157,26 @@ export class AlunosService {
     return { nome: usuario.nome, email: usuario.email };
   }
 
+  /**
+   * Gera o link de criação de senha. Tenta enviar por e-mail, mas o link também volta na
+   * resposta (só a coordenação recebe), para ser repassado por outro meio se o e-mail falhar.
+   */
   private async enviarConvite(usuario: Usuario) {
     const { token, expira } = await this.usuarios.emitirToken(usuario, CONVITE_HORAS);
     usuario.tokenExpira = expira;
 
+    const linkConvite = this.email.link('/ativar-conta', token);
     const enviado = await this.email.enviarConvite(
       usuario.email,
       usuario.nome,
-      this.email.link('/ativar-conta', token),
+      linkConvite,
       'aluno(a)',
     );
 
     return {
       aluno: paraAluno(usuario),
       convite: enviado ? ('enviado' as const) : ('nao_enviado' as const),
+      linkConvite,
     };
   }
 }
