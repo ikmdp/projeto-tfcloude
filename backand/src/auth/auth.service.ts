@@ -10,6 +10,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import * as bcryptjs from 'bcryptjs';
 import { Repository } from 'typeorm';
 import { EmailService } from '../email/email.service.js';
+import { ehDoDominio } from '../usuarios/emails.js';
 import { hashToken } from '../usuarios/tokens.js';
 import { Usuario } from '../usuarios/usuario.entity.js';
 import { UsuariosService } from '../usuarios/usuarios.service.js';
@@ -35,6 +36,7 @@ export function paraResposta(u: Usuario) {
     nome: u.nome,
     email: u.email,
     papel: u.papel,
+    chefe: u.chefe,
     curso: u.curso,
     turma: u.turma,
     turno: u.turno,
@@ -54,12 +56,20 @@ export class AuthService {
 
   /** Cadastro aberto: cria sempre um visualizador, que só consulta o acervo. */
   async cadastrar(dto: CadastroDto) {
+    // O domínio dos alunos é reservado: ninguém pode "pegar" o e-mail de um aluno antes dele
+    if (ehDoDominio(dto.email, this.usuarios.dominio)) {
+      throw new BadRequestException(
+        `O domínio @${this.usuarios.dominio} é reservado para os alunos cadastrados pela coordenação. Use o seu e-mail pessoal.`,
+      );
+    }
+
     const jaExiste = (await this.repo.count({ where: { email: dto.email } })) > 0;
     if (jaExiste) throw new ConflictException('Este e-mail já está cadastrado.');
 
     const usuario = this.repo.create({
       nome: dto.nome,
       email: dto.email,
+      emailPessoal: null,
       papel: 'visualizador',
       curso: null,
       senhaHash: await bcrypt.hash(dto.senha, 12),
@@ -81,27 +91,28 @@ export class AuthService {
     return this.criarSessao(usuario, false);
   }
 
+  /**
+   * O login procura só pelo e-mail de ENTRADA. Para alunos, esse é o e-mail institucional:
+   * o e-mail pessoal não funciona aqui, porque nunca é consultado.
+   */
   async entrar(dto: LoginDto) {
-    // Força explicitamente a busca da senha hash ignorando o select: false da entidade
+    // A senha não vem nas consultas comuns, então pedimos ela de forma explícita
     const usuario = await this.repo
       .createQueryBuilder('u')
       .addSelect('u.senhaHash')
       .where('u.email = :email', { email: dto.email })
       .getOne();
 
-    // Se o usuário não existe ou não tem senha cadastrada
-    if (!usuario || !usuario.senhaHash) {
-      throw new UnauthorizedException('E-mail ou senha incorretos.');
-    }
+    const confere = await bcrypt.compare(dto.senha, usuario?.senhaHash ?? HASH_FALSO);
 
-    const confere = await bcrypt.compare(dto.senha, usuario.senhaHash);
-
-    if (!usuario.ativo || !confere) {
+    // Mesma mensagem para qualquer falha: não revela se o e-mail existe
+    if (!usuario || !usuario.senhaHash || !usuario.ativo || !confere) {
       throw new UnauthorizedException('E-mail ou senha incorretos.');
     }
 
     return this.criarSessao(usuario, dto.lembrar === true);
   }
+
   /**
    * Responde sempre a mesma coisa, exista o e-mail ou não.
    * O envio acontece em segundo plano, para o tempo de resposta não revelar quem tem conta.
@@ -113,7 +124,7 @@ export class AuthService {
     };
   }
 
-  /** Vale para o primeiro acesso de alunos e professores e para a recuperação de senha. */
+  /** Vale para o primeiro acesso (convite) e para a recuperação de senha. */
   async definirSenha(dto: DefinirSenhaDto) {
     const hash = hashToken(dto.token);
     const usuario = await this.repo.findOne({ where: { tokenHash: hash } });
@@ -146,16 +157,22 @@ export class AuthService {
     return this.criarSessao(usuario, false);
   }
 
-  private async enviarRecuperacao(email: string) {
+  /** Pede-se o e-mail de ENTRADA; o link vai para a caixa onde a pessoa realmente lê e-mails. */
+  private async enviarRecuperacao(emailDeEntrada: string) {
     try {
-      const usuario = await this.usuarios.buscarPorEmail(email);
+      const usuario = await this.usuarios.buscarPorEmail(emailDeEntrada);
       if (!usuario || !usuario.ativo) return;
+
+      const ehAluno = usuario.papel === 'aluno';
+      const destino = ehAluno ? usuario.emailPessoal : usuario.email;
+      if (!destino) return;
 
       const { token } = await this.usuarios.emitirToken(usuario, RECUPERACAO_HORAS);
       await this.email.enviarRecuperacao(
-        usuario.email,
+        destino,
         usuario.nome,
         this.email.link('/redefinir-senha', token),
+        ehAluno ? usuario.email : undefined,
       );
     } catch (erro) {
       this.log.error(`Falha na recuperação de senha: ${(erro as Error).message}`);

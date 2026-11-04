@@ -7,6 +7,7 @@ import { UsuariosModule } from '../usuarios/usuarios.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthGuard } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
+import { ChefeGuard } from './chefe.guard.js';
 import { PapeisGuard } from './papeis.guard.js';
 
 @Module({
@@ -31,9 +32,10 @@ import { PapeisGuard } from './papeis.guard.js';
   controllers: [AuthController],
   providers: [
     AuthService,
-    // Valem para o sistema inteiro: primeiro o login, depois o perfil
+    // Valem para o sistema inteiro: primeiro o login, depois o perfil, depois o chefe
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: PapeisGuard },
+    { provide: APP_GUARD, useClass: ChefeGuard },
   ],
 })
 export class AuthModule {}
