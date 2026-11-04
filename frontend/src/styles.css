@@ -1,31 +1,58 @@
-/* Padrão de links e botões de atalho no tema do projeto */
-a, 
-.atalhos a, 
-.acoes a, 
-[routerLink] {
-  color: var(--cor-primaria, #3b82f6); /* Segue a cor primária oficial do layout */
-  text-decoration: none;
+/* ============================================================
+   Paleta do TFCloud: tema claro
+   Para ajustar uma cor em todo o sistema, mude só aqui.
+   ============================================================ */
+:root {
+  color-scheme: light;
+
+  /* Azul marinho (Classic Blue) */
+  --marinho: #0f4c81;
+  --marinho-hover: #0b3d6b;
+  --marinho-fundo: rgba(15, 76, 129, 0.1);
+  --marinho-borda: rgba(15, 76, 129, 0.4);
+  --sobre-marinho: #ffffff;
+
+  /* Fundos (SW 6358) */
+  --fundo: #f3efe4;
+  --superficie: #fbfaf6;
+  --lateral: #fbfaf6;
+  --poco: #ece8dc;
+  --campo: #ffffff;
+
+  /* Textos (família do cinza azulado SW 9141, em tons que dão contraste) */
+  --texto-forte: #2b3644;
+  --texto: #3f4b5a;
+  --texto-suave: #566373;
+  --placeholder: #5f6c7b;
+  --ardosia: #6c7b8b;
+
+  /* Bordas e passagem do mouse */
+  --borda-suave: rgba(63, 75, 90, 0.14);
+  --borda: rgba(63, 75, 90, 0.26);
+  --borda-forte: rgba(63, 75, 90, 0.5);
+  --hover: rgba(15, 76, 129, 0.07);
+
+  /* Estados */
+  --ambar: #e0b84a;
+  --ambar-texto: #7a5200;
+  --ambar-fundo: rgba(214, 160, 30, 0.2);
+  --ambar-borda: rgba(160, 110, 0, 0.5);
+
+  --verde: #237a33;
+  --verde-texto: #1b6330;
+  --verde-fundo: rgba(35, 122, 51, 0.14);
+
+  --vermelho: #b3261e;
+  --vermelho-hover: #c73a31;
+  --vermelho-texto: #a3231b;
+  --vermelho-fundo: rgba(179, 38, 30, 0.1);
+  --vermelho-borda: rgba(179, 38, 30, 0.45);
 }
 
-a:hover, 
-.atalhos a:hover, 
-.acoes a:hover {
-  text-decoration: underline;
-  opacity: 0.85;
-}
-
-/* Padrão para as abas (como na Fila de Avaliação) */
-.abas button {
-  background: transparent;
-  border: none;
-  color: var(--texto-secundario, #94a3b8);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.abas button.ativa {
-  color: var(--texto-principal, #ffffff);
-  border-bottom: 2px solid var(--cor-primaria, #3b82f6);
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
 }
 
 /* Etiquetas coloridas da situação de um trabalho ou de uma conta */
@@ -40,31 +67,40 @@ a:hover,
 }
 
 .etq-professor {
-  background: rgba(224, 184, 74, 0.12);
-  color: #e0b84a;
+  background: var(--ambar-fundo);
+  color: var(--ambar-texto);
 }
 
 .etq-correcao {
-  background: rgba(108, 188, 255, 0.12);
-  color: #6cbcff;
+  background: var(--marinho-fundo);
+  color: var(--marinho);
 }
 
 .etq-publicacao {
-  background: rgba(157, 176, 255, 0.14);
-  color: #9db0ff;
+  background: rgba(86, 99, 115, 0.16);
+  color: var(--texto);
 }
 
 .etq-publicado {
-  background: rgba(92, 196, 92, 0.12);
-  color: #5cc45c;
+  background: var(--verde-fundo);
+  color: var(--verde-texto);
 }
 
 .etq-reprovado {
-  background: rgba(255, 107, 107, 0.12);
-  color: #ff8a8a;
+  background: var(--vermelho-fundo);
+  color: var(--vermelho-texto);
 }
 
 .etq-removido {
-  background: rgba(142, 144, 163, 0.14);
-  color: #a3a5b8;
+  background: var(--poco);
+  color: var(--texto-suave);
+}
+
+/* Campos preenchidos automaticamente pelo navegador mantêm o visual do sistema */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--campo) inset;
+  -webkit-text-fill-color: var(--texto-forte);
+  caret-color: var(--texto-forte);
 }
