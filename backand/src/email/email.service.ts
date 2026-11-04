@@ -58,21 +58,33 @@ export class EmailService {
     return `${this.urlFront}${caminho}?token=${token}`;
   }
 
-   enviarConvite(
+  /**
+   * Convite para criar a senha. Para alunos, "para" é o e-mail pessoal e "acesso" é o
+   * e-mail institucional, o único que entra no sistema.
+   */
+  enviarConvite(
     para: string,
     nome: string,
     link: string,
     perfil = 'professor(a)',
+    acesso?: string,
   ): Promise<boolean> {
+    const aviso = acesso
+      ? `Seu e-mail de acesso ao sistema é ${acesso}. Para entrar, use sempre este e-mail (e não o pessoal).`
+      : '';
+
     return this.enviar(
       para,
       'Ative sua conta no TFCloud',
       `Olá, ${nome}!\n\nA coordenação cadastrou você como ${perfil} no TFCloud.\n` +
+        (aviso ? `${aviso}\n\n` : '') +
         `Para criar sua senha e acessar o sistema, abra o link abaixo (vale por 48 horas):\n\n${link}\n\n` +
         `Se você não esperava este e-mail, pode ignorá-lo.`,
       this.html(
         nome,
-        `A coordenação cadastrou você como ${perfil} no TFCloud. Para criar sua senha e acessar o sistema, use o botão abaixo. O link vale por 48 horas.`,
+        `A coordenação cadastrou você como ${perfil} no TFCloud.`,
+        aviso,
+        'Para criar sua senha e acessar o sistema, use o botão abaixo. O link vale por 48 horas.',
         'Criar minha senha',
         link,
       ),
@@ -80,16 +92,23 @@ export class EmailService {
     );
   }
 
-  enviarRecuperacao(para: string, nome: string, link: string): Promise<boolean> {
+  enviarRecuperacao(para: string, nome: string, link: string, acesso?: string): Promise<boolean> {
+    const aviso = acesso
+      ? `Lembrete: seu e-mail de acesso ao sistema é ${acesso}.`
+      : '';
+
     return this.enviar(
       para,
       'Recuperação de senha do TFCloud',
       `Olá, ${nome}!\n\nRecebemos um pedido para criar uma nova senha.\n` +
+        (aviso ? `${aviso}\n\n` : '') +
         `Abra o link abaixo (vale por 1 hora):\n\n${link}\n\n` +
         `Se não foi você, ignore este e-mail: sua senha continua a mesma.`,
       this.html(
         nome,
-        'Recebemos um pedido para criar uma nova senha. Use o botão abaixo. O link vale por 1 hora. Se não foi você, ignore este e-mail: sua senha continua a mesma.',
+        'Recebemos um pedido para criar uma nova senha.',
+        aviso,
+        'Use o botão abaixo. O link vale por 1 hora. Se não foi você, ignore este e-mail: sua senha continua a mesma.',
         'Criar nova senha',
         link,
       ),
@@ -123,14 +142,27 @@ export class EmailService {
     }
   }
 
-  private html(nome: string, mensagem: string, botao: string, link: string): string {
+  private html(
+    nome: string,
+    introducao: string,
+    destaque: string,
+    mensagem: string,
+    botao: string,
+    link: string,
+  ): string {
+    const caixa = destaque
+      ? `<p style="margin:16px 0;padding:12px;border-radius:6px;background:#eef3f8;color:#0f4c81;font-weight:bold">${escapar(destaque)}</p>`
+      : '';
+
     return `
 <div style="font-family:Arial,sans-serif;max-width:480px;margin:0 auto;padding:24px;color:#1a1b26">
   <h2 style="margin:0 0 16px">TFCloud</h2>
   <p>Olá, ${escapar(nome)}!</p>
+  <p>${escapar(introducao)}</p>
+  ${caixa}
   <p>${escapar(mensagem)}</p>
   <p style="margin:24px 0">
-    <a href="${escapar(link)}" style="background:#4a69ff;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold">${escapar(botao)}</a>
+    <a href="${escapar(link)}" style="background:#0f4c81;color:#fff;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:bold">${escapar(botao)}</a>
   </p>
   <p style="font-size:12px;color:#666">Se o botão não abrir, copie este endereço no navegador:<br>${escapar(link)}</p>
 </div>`;

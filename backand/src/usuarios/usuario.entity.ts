@@ -1,4 +1,4 @@
-import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, CreateDateColumn, Entity, Index, PrimaryGeneratedColumn } from 'typeorm';
 
 export type Papel = 'visualizador' | 'aluno' | 'professor' | 'admin';
 
@@ -7,14 +7,25 @@ export class Usuario {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
+  // Administradores aparecem como "Adm - Seu nome"
   @Column({ type: 'varchar', length: 80 })
   nome: string;
 
+  // E-mail de ENTRADA no sistema. Para alunos, é o e-mail institucional.
   @Column({ type: 'varchar', length: 120, unique: true })
   email: string;
 
+  // Só alunos: e-mail pessoal, onde chegam o convite e a recuperação de senha
+  @Index()
+  @Column({ type: 'varchar', length: 120, nullable: true })
+  emailPessoal: string | null;
+
   @Column({ type: 'varchar', length: 20 })
   papel: Papel;
+
+  // Só o administrador principal (o da configuração do servidor)
+  @Column({ type: 'boolean', default: false })
+  chefe: boolean;
 
   // Dados do aluno, preenchidos pela coordenação no cadastro
   @Column({ type: 'varchar', length: 60, nullable: true })
