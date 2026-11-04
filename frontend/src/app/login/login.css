@@ -11,9 +11,7 @@
   padding: 24px;
   font-family: 'Inter', 'Segoe UI', sans-serif;
   background:
-    radial-gradient(circle at 22% 38%, rgba(40, 70, 100, 0.35), transparent 30%),
-    radial-gradient(circle at 85% 75%, rgba(30, 55, 120, 0.3), transparent 30%),
-    #1a1b26;
+    var(--fundo);
 }
 
 .cartao {
@@ -21,8 +19,8 @@
   max-width: 440px;
   padding: 40px;
   border-radius: 16px;
-  background: #1f212b;
-  color: #fff;
+  background: var(--superficie);
+  color: var(--texto-forte);
 }
 
 .marca {
@@ -37,7 +35,7 @@
 
 .marca span {
   font-size: 12px;
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 h2 {
@@ -51,7 +49,7 @@ h2 {
   margin: 0 0 32px;
   text-align: center;
   font-size: 13px;
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 label {
@@ -69,21 +67,21 @@ input[type='text'] {
   padding: 0 16px;
   margin-bottom: 20px;
   box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--borda-suave);
   border-radius: 8px;
-  background: #1a1c25;
-  color: #fff;
+  background: var(--campo);
+  color: var(--texto-forte);
   font-family: inherit;
   font-size: 14px;
 }
 
 input::placeholder {
-  color: #6f7183;
+  color: var(--placeholder);
 }
 
 input:focus {
   outline: none;
-  border-color: #4a69ff;
+  border-color: var(--marinho);
 }
 
 .campo-senha {
@@ -105,12 +103,12 @@ input:focus {
   justify-content: center;
   border: none;
   background: transparent;
-  color: #8e90a3;
+  color: var(--texto-suave);
   cursor: pointer;
 }
 
 .olho:hover {
-  color: #fff;
+  color: var(--texto-forte);
 }
 
 .linha-opcoes {
@@ -128,7 +126,7 @@ input:focus {
   margin: 0;
   font-size: 12px;
   font-weight: 400;
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 a {
@@ -145,8 +143,8 @@ a:hover {
   height: 48px;
   border: none;
   border-radius: 8px;
-  background: #4a69ff;
-  color: #fff;
+  background: var(--marinho);
+  color: var(--sobre-marinho);
   font-family: inherit;
   font-size: 15px;
   font-weight: 700;
@@ -154,18 +152,18 @@ a:hover {
 }
 
 .btn-entrar:hover {
-  background: #5d79ff;
+  background: var(--marinho-hover);
 }
 
 .btn-entrar:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--marinho);
   outline-offset: 2px;
 }
 
 .rodape {
   margin: 32px 0 0;
   font-size: 13px;
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 .rodape a {
@@ -175,12 +173,12 @@ a:hover {
 .erro {
   margin: -12px 0 16px;
   font-size: 12px;
-  color: #ff6b6b;
+  color: var(--vermelho-texto);
 }
 .erro-geral {
   margin: 0 0 16px;
   font-size: 12px;
-  color: #ff6b6b;
+  color: var(--vermelho-texto);
 }
 
 .btn-entrar:disabled,

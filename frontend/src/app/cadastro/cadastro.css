@@ -11,9 +11,7 @@
   padding: 24px;
   font-family: 'Inter', 'Segoe UI', sans-serif;
   background:
-    radial-gradient(circle at 22% 38%, rgba(40, 70, 100, 0.35), transparent 30%),
-    radial-gradient(circle at 85% 75%, rgba(30, 55, 120, 0.3), transparent 30%),
-    #1a1b26;
+    var(--fundo);
 }
 
 .cartao {
@@ -21,8 +19,8 @@
   max-width: 480px;
   padding: 40px;
   border-radius: 16px;
-  background: #1f212b;
-  color: #fff;
+  background: var(--superficie);
+  color: var(--texto-forte);
 }
 
 .marca {
@@ -37,7 +35,7 @@
 
 .marca span {
   font-size: 12px;
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 h2 {
@@ -51,7 +49,7 @@ h2 {
   margin: 0 0 28px;
   text-align: center;
   font-size: 13px;
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 label {
@@ -70,22 +68,22 @@ select {
   padding: 0 16px;
   margin-bottom: 20px;
   box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--borda-suave);
   border-radius: 8px;
-  background: #1a1c25;
-  color: #fff;
+  background: var(--campo);
+  color: var(--texto-forte);
   font-family: inherit;
   font-size: 14px;
 }
 
 input::placeholder {
-  color: #6f7183;
+  color: var(--placeholder);
 }
 
 input:focus,
 select:focus {
   outline: none;
-  border-color: #4a69ff;
+  border-color: var(--marinho);
 }
 
 .campo-select {
@@ -100,15 +98,15 @@ select:focus {
 }
 
 .campo-select option {
-  background: #1a1c25;
-  color: #fff;
+  background: var(--campo);
+  color: var(--texto-forte);
 }
 
 .seta {
   position: absolute;
   top: 14px;
   right: 16px;
-  color: #8e90a3;
+  color: var(--texto-suave);
   pointer-events: none;
 }
 
@@ -131,12 +129,12 @@ select:focus {
   justify-content: center;
   border: none;
   background: transparent;
-  color: #8e90a3;
+  color: var(--texto-suave);
   cursor: pointer;
 }
 
 .olho:hover {
-  color: #fff;
+  color: var(--texto-forte);
 }
 
 .btn-criar {
@@ -145,8 +143,8 @@ select:focus {
   margin-top: 8px;
   border: none;
   border-radius: 8px;
-  background: #4a69ff;
-  color: #fff;
+  background: var(--marinho);
+  color: var(--sobre-marinho);
   font-family: inherit;
   font-size: 15px;
   font-weight: 700;
@@ -154,18 +152,18 @@ select:focus {
 }
 
 .btn-criar:hover {
-  background: #5d79ff;
+  background: var(--marinho-hover);
 }
 
 .btn-criar:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--marinho);
   outline-offset: 2px;
 }
 
 .rodape {
   margin: 28px 0 0;
   font-size: 13px;
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 .rodape a {
@@ -178,18 +176,18 @@ select:focus {
   text-decoration: underline;
 }
 input.invalido {
-  border-color: #ff6b6b;
+  border-color: var(--vermelho);
 }
 
 .erro {
   margin: -12px 0 20px;
   font-size: 12px;
-  color: #ff6b6b;
+  color: var(--vermelho-texto);
 }
 .erro-geral {
   margin: 0 0 16px;
   font-size: 12px;
-  color: #ff6b6b;
+  color: var(--vermelho-texto);
 }
 
 .btn-entrar:disabled,
@@ -202,8 +200,8 @@ input.invalido {
   margin: 0 0 20px;
   padding: 10px 12px;
   border-radius: 8px;
-  background: rgba(74, 105, 255, 0.12);
-  color: #c9d3ff;
+  background: var(--marinho-fundo);
+  color: var(--marinho);
   font-size: 12px;
   line-height: 1.5;
 }

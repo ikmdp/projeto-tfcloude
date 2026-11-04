@@ -8,7 +8,7 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #4aa8f0;
+  color: var(--marinho);
 }
 
 h1 {
@@ -21,7 +21,7 @@ h1 {
   margin: 0 0 24px;
   font-size: 12px;
   line-height: 1.5;
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 .so-leitor {
@@ -46,22 +46,22 @@ h1 {
   height: 40px;
   padding: 0 14px;
   box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--borda-suave);
   border-radius: 8px;
-  background: #1a1c25;
-  color: #fff;
+  background: var(--campo);
+  color: var(--texto-forte);
   font-family: inherit;
   font-size: 12px;
 }
 
 .campo input::placeholder {
-  color: #6f7183;
+  color: var(--placeholder);
 }
 
 .campo input:focus,
 .campo-select select:focus {
   outline: none;
-  border-color: #4a69ff;
+  border-color: var(--marinho);
 }
 
 .campo-select {
@@ -76,29 +76,29 @@ h1 {
 }
 
 .campo-select option {
-  background: #1a1c25;
-  color: #fff;
+  background: var(--campo);
+  color: var(--texto-forte);
 }
 
 .seta {
   position: absolute;
   top: 12px;
   right: 12px;
-  color: #8e90a3;
+  color: var(--texto-suave);
   pointer-events: none;
 }
 
 .contagem {
   margin: 0 0 12px;
   font-size: 10px;
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 .cartao {
   min-height: 200px;
   padding: 8px 24px 16px;
   border-radius: 10px;
-  background: #1f212b;
+  background: var(--superficie);
   box-sizing: border-box;
 }
 
@@ -117,7 +117,7 @@ h1 {
 }
 
 .atividade + .atividade {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--borda-suave);
 }
 
 .info {
@@ -134,7 +134,7 @@ h1 {
   margin: 0;
   font-size: 10px;
   line-height: 1.5;
-  color: #c4c6d4;
+  color: var(--texto);
   overflow-wrap: anywhere;
 }
 
@@ -147,35 +147,35 @@ h1 {
   margin: 0 0 4px;
   font-size: 10px;
   font-weight: 600;
-  color: #9db0ff;
+  color: var(--marinho);
 }
 
 .data {
   margin: 0;
   font-size: 10px;
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 .btn-mais {
   display: block;
   margin: 8px auto 0;
   padding: 8px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--borda);
   border-radius: 6px;
   background: transparent;
-  color: #c4c6d4;
+  color: var(--texto);
   font-family: inherit;
   font-size: 11px;
   cursor: pointer;
 }
 
 .btn-mais:hover {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.4);
+  color: var(--texto-forte);
+  border-color: var(--borda-forte);
 }
 
 .btn-mais:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--marinho);
   outline-offset: 2px;
 }
 
@@ -191,7 +191,7 @@ h1 {
 
 .vazio .dica {
   font-size: 11px;
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 @media (max-width: 600px) {

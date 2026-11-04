@@ -3,28 +3,28 @@
   margin-top: 14px;
   padding: 14px;
   border-radius: 8px;
-  background: #15161e;
+  background: var(--poco);
   font-family: 'Inter', 'Segoe UI', sans-serif;
-  color: #fff;
+  color: var(--texto-forte);
 }
 
 h3 {
   margin: 0 0 8px;
   font-size: 11px;
   font-weight: 700;
-  color: #c4c6d4;
+  color: var(--texto);
 }
 
 .mudo {
   margin: 0 0 8px;
   font-size: 11px;
-  color: #a3a5b8;
+  color: var(--texto-suave);
 }
 
 .erro {
   margin: 6px 0;
   font-size: 11px;
-  color: #ff8a8a;
+  color: var(--vermelho-texto);
 }
 
 .comentarios {
@@ -40,11 +40,11 @@ h3 {
   padding: 10px 12px;
   border: 1px solid transparent;
   border-radius: 8px;
-  background: #1f212b;
+  background: var(--superficie);
 }
 
 .comentario.destaque {
-  border-color: rgba(224, 184, 74, 0.35);
+  border-color: var(--ambar-borda);
 }
 
 .topo {
@@ -58,14 +58,14 @@ h3 {
 
 .papel {
   font-size: 10px;
-  color: #9db0ff;
+  color: var(--marinho);
 }
 
 .tipo {
   padding: 1px 8px;
   border-radius: 999px;
-  background: rgba(224, 184, 74, 0.14);
-  color: #e0b84a;
+  background: var(--ambar-fundo);
+  color: var(--ambar-texto);
   font-size: 10px;
   font-weight: 600;
 }
@@ -73,14 +73,14 @@ h3 {
 .data {
   margin-left: auto;
   font-size: 10px;
-  color: #a3a5b8;
+  color: var(--texto-suave);
 }
 
 .texto {
   margin: 0;
   font-size: 12px;
   line-height: 1.5;
-  color: #e4e5ee;
+  color: var(--texto);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -97,10 +97,10 @@ textarea {
   min-height: 56px;
   padding: 10px 12px;
   box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--borda-suave);
   border-radius: 6px;
-  background: #1a1c25;
-  color: #fff;
+  background: var(--campo);
+  color: var(--texto-forte);
   font-family: inherit;
   font-size: 12px;
   line-height: 1.5;
@@ -108,12 +108,12 @@ textarea {
 }
 
 textarea::placeholder {
-  color: #6f7183;
+  color: var(--placeholder);
 }
 
 textarea:focus {
   outline: none;
-  border-color: #4a69ff;
+  border-color: var(--marinho);
 }
 
 .btn-enviar {
@@ -121,8 +121,8 @@ textarea:focus {
   padding: 8px 16px;
   border: none;
   border-radius: 6px;
-  background: #4a69ff;
-  color: #fff;
+  background: var(--marinho);
+  color: var(--sobre-marinho);
   font-family: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -130,7 +130,7 @@ textarea:focus {
 }
 
 .btn-enviar:hover:not(:disabled) {
-  background: #5d79ff;
+  background: var(--marinho-hover);
 }
 
 .btn-enviar:disabled {
@@ -140,7 +140,7 @@ textarea:focus {
 
 .btn-enviar:focus-visible,
 summary:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--marinho);
   outline-offset: 2px;
 }
 
@@ -150,7 +150,7 @@ summary:focus-visible {
 
 summary {
   font-size: 11px;
-  color: #6cbcff;
+  color: var(--marinho);
   cursor: pointer;
 }
 
@@ -158,7 +158,7 @@ ol {
   margin: 10px 0 0;
   padding: 0 0 0 14px;
   list-style: none;
-  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 1px solid var(--borda);
 }
 
 li {
@@ -175,5 +175,5 @@ li {
 
 .quem {
   font-size: 10px;
-  color: #a3a5b8;
+  color: var(--texto-suave);
 }

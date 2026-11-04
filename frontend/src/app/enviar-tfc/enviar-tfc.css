@@ -8,7 +8,7 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #4aa8f0;
+  color: var(--marinho);
 }
 
 h1 {
@@ -20,7 +20,7 @@ h1 {
 .subtitulo {
   margin: 0 0 24px;
   font-size: 12px;
-  color: #a3a5b8;
+  color: var(--texto-suave);
 }
 
 .so-leitor {
@@ -35,7 +35,7 @@ h1 {
 .cartao {
   padding: 24px;
   border-radius: 10px;
-  background: #1f212b;
+  background: var(--superficie);
 }
 
 /* ---------- Área do PDF ---------- */
@@ -48,19 +48,19 @@ h1 {
   min-height: 150px;
   margin-bottom: 20px;
   padding: 20px;
-  border: 1.5px dashed rgba(255, 255, 255, 0.15);
+  border: 1.5px dashed var(--borda);
   border-radius: 10px;
   box-sizing: border-box;
   text-align: center;
 }
 
 .area-upload.arrastando {
-  border-color: #4a69ff;
-  background: rgba(74, 105, 255, 0.08);
+  border-color: var(--marinho);
+  background: var(--marinho-fundo);
 }
 
 .area-upload.invalido {
-  border-color: #ff6b6b;
+  border-color: var(--vermelho);
 }
 
 .icone-upload {
@@ -71,20 +71,20 @@ h1 {
   height: 30px;
   margin-bottom: 6px;
   border-radius: 6px;
-  background: #4a69ff;
-  color: #fff;
+  background: var(--marinho);
+  color: var(--sobre-marinho);
 }
 
 .upload-titulo {
   margin: 0;
   font-size: 12px;
-  color: #e4e5ee;
+  color: var(--texto);
 }
 
 .upload-dica {
   margin: 0;
   font-size: 10px;
-  color: #a3a5b8;
+  color: var(--texto-suave);
 }
 
 .btn-escolher {
@@ -92,8 +92,8 @@ h1 {
   padding: 8px 18px;
   border: none;
   border-radius: 4px;
-  background: #4a69ff;
-  color: #fff;
+  background: var(--marinho);
+  color: var(--sobre-marinho);
   font-family: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -101,7 +101,7 @@ h1 {
 }
 
 .btn-escolher:hover {
-  background: #5d79ff;
+  background: var(--marinho-hover);
 }
 
 .arquivo-escolhido {
@@ -129,18 +129,18 @@ h1 {
 .btn-remover {
   flex-shrink: 0;
   padding: 7px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--borda);
   border-radius: 4px;
   background: transparent;
-  color: #c4c6d4;
+  color: var(--texto);
   font-family: inherit;
   font-size: 11px;
   cursor: pointer;
 }
 
 .btn-remover:hover {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.4);
+  color: var(--texto-forte);
+  border-color: var(--borda-forte);
 }
 
 /* ---------- Campos ---------- */
@@ -160,27 +160,27 @@ select {
   padding: 0 14px;
   margin-bottom: 20px;
   box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--borda-suave);
   border-radius: 8px;
-  background: #1a1c25;
-  color: #fff;
+  background: var(--campo);
+  color: var(--texto-forte);
   font-family: inherit;
   font-size: 13px;
 }
 
 input::placeholder {
-  color: #6f7183;
+  color: var(--placeholder);
 }
 
 input:focus,
 select:focus {
   outline: none;
-  border-color: #4a69ff;
+  border-color: var(--marinho);
 }
 
 input.invalido,
 select.invalido {
-  border-color: #ff6b6b;
+  border-color: var(--vermelho);
 }
 
 .campo-select {
@@ -195,15 +195,15 @@ select.invalido {
 }
 
 .campo-select option {
-  background: #1a1c25;
-  color: #fff;
+  background: var(--campo);
+  color: var(--texto-forte);
 }
 
 .seta {
   position: absolute;
   top: 13px;
   right: 14px;
-  color: #a3a5b8;
+  color: var(--texto-suave);
   pointer-events: none;
 }
 
@@ -222,11 +222,11 @@ select.invalido {
   margin: 0 0 14px;
   font-size: 11px;
   line-height: 1.6;
-  color: #a3a5b8;
+  color: var(--texto-suave);
 }
 
 .fixo strong {
-  color: #e4e5ee;
+  color: var(--texto);
   font-weight: 600;
 }
 
@@ -245,8 +245,8 @@ select.invalido {
   gap: 6px;
   padding: 4px 6px 4px 10px;
   border-radius: 4px;
-  background: rgba(74, 105, 255, 0.18);
-  color: #9db0ff;
+  background: var(--marinho-fundo);
+  color: var(--marinho);
   font-size: 11px;
 }
 
@@ -268,7 +268,7 @@ select.invalido {
 
 .chip button:hover,
 .tag button:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--hover);
 }
 
 /* ---------- Palavras-chave ---------- */
@@ -281,17 +281,17 @@ select.invalido {
   margin-bottom: 20px;
   padding: 6px 10px;
   box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--borda-suave);
   border-radius: 8px;
-  background: #1a1c25;
+  background: var(--campo);
 }
 
 .campo-tags:focus-within {
-  border-color: #4a69ff;
+  border-color: var(--marinho);
 }
 
 .campo-tags.invalido {
-  border-color: #ff6b6b;
+  border-color: var(--vermelho);
 }
 
 .campo-tags input[type='text'] {
@@ -310,8 +310,8 @@ select.invalido {
   gap: 6px;
   padding: 4px 6px 4px 10px;
   border-radius: 4px;
-  background: rgba(74, 105, 255, 0.18);
-  color: #9db0ff;
+  background: var(--marinho-fundo);
+  color: var(--marinho);
   font-size: 11px;
 }
 
@@ -319,23 +319,23 @@ select.invalido {
 .caixa-motivo {
   margin-bottom: 20px;
   padding: 14px 16px;
-  border: 1px solid rgba(224, 184, 74, 0.3);
+  border: 1px solid var(--ambar-borda);
   border-radius: 8px;
-  background: rgba(224, 184, 74, 0.08);
+  background: var(--ambar-fundo);
 }
 
 .caixa-motivo strong {
   display: block;
   margin-bottom: 6px;
   font-size: 11px;
-  color: #e0b84a;
+  color: var(--ambar-texto);
 }
 
 .caixa-motivo p {
   margin: 0;
   font-size: 12px;
   line-height: 1.6;
-  color: #e4e5ee;
+  color: var(--texto);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -343,7 +343,7 @@ select.invalido {
 .erro {
   margin: -12px 0 20px;
   font-size: 11px;
-  color: #ff8a8a;
+  color: var(--vermelho-texto);
 }
 
 .grupo-alunos .erro {
@@ -353,7 +353,7 @@ select.invalido {
 .erro-geral {
   margin: 0 0 16px;
   font-size: 12px;
-  color: #ff8a8a;
+  color: var(--vermelho-texto);
 }
 
 .btn-enviar {
@@ -362,8 +362,8 @@ select.invalido {
   padding: 0 24px;
   border: none;
   border-radius: 6px;
-  background: #4a69ff;
-  color: #fff;
+  background: var(--marinho);
+  color: var(--sobre-marinho);
   font-family: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -371,7 +371,7 @@ select.invalido {
 }
 
 .btn-enviar:hover:not(:disabled) {
-  background: #5d79ff;
+  background: var(--marinho-hover);
 }
 
 .btn-enviar:disabled {
@@ -382,6 +382,6 @@ select.invalido {
 .btn-enviar:focus-visible,
 .btn-escolher:focus-visible,
 .btn-remover:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--marinho);
   outline-offset: 2px;
 }

@@ -8,7 +8,7 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #4aa8f0;
+  color: var(--marinho);
 }
 
 h1 {
@@ -20,7 +20,7 @@ h1 {
 .subtitulo {
   margin: 0 0 24px;
   font-size: 12px;
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 .so-leitor {
@@ -36,8 +36,8 @@ h1 {
   margin: 0 0 16px;
   padding: 10px 14px;
   border-radius: 8px;
-  background: rgba(92, 196, 92, 0.12);
-  color: #8fd88f;
+  background: var(--verde-fundo);
+  color: var(--verde-texto);
   font-size: 11px;
 }
 
@@ -50,23 +50,23 @@ h1 {
 
 .aba {
   padding: 9px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--borda);
   border-radius: 8px;
   background: transparent;
-  color: #8e90a3;
+  color: var(--texto-suave);
   font-family: inherit;
   font-size: 11px;
   cursor: pointer;
 }
 
 .aba:hover {
-  color: #fff;
+  color: var(--texto-forte);
 }
 
 .aba.ativa {
-  border-color: #4a69ff;
-  background: rgba(74, 105, 255, 0.14);
-  color: #fff;
+  border-color: var(--marinho);
+  background: var(--marinho-fundo);
+  color: var(--texto-forte);
   font-weight: 600;
 }
 
@@ -79,21 +79,21 @@ h1 {
   height: 40px;
   padding: 0 14px;
   box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--borda-suave);
   border-radius: 8px;
-  background: #1a1c25;
-  color: #fff;
+  background: var(--campo);
+  color: var(--texto-forte);
   font-family: inherit;
   font-size: 12px;
 }
 
 .busca input::placeholder {
-  color: #6f7183;
+  color: var(--placeholder);
 }
 
 .busca input:focus {
   outline: none;
-  border-color: #4a69ff;
+  border-color: var(--marinho);
 }
 
 .filtros {
@@ -107,20 +107,20 @@ h1 {
   padding: 8px 18px;
   border: none;
   border-radius: 999px;
-  background: #22242f;
-  color: #8e90a3;
+  background: var(--poco);
+  color: var(--texto-suave);
   font-family: inherit;
   font-size: 10px;
   cursor: pointer;
 }
 
 .filtro:hover {
-  color: #fff;
+  color: var(--texto-forte);
 }
 
 .filtro.ativo {
-  background: #4a69ff;
-  color: #fff;
+  background: var(--marinho);
+  color: var(--sobre-marinho);
   font-weight: 600;
 }
 
@@ -129,7 +129,7 @@ h1 {
   min-height: 200px;
   padding: 12px 24px;
   border-radius: 10px;
-  background: #1f212b;
+  background: var(--superficie);
   box-sizing: border-box;
 }
 
@@ -144,7 +144,7 @@ h1 {
 }
 
 .trabalho + .trabalho {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--borda-suave);
 }
 
 .linha {
@@ -167,14 +167,14 @@ h1 {
 .detalhe {
   margin: 0;
   font-size: 10px;
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 .motivo {
   margin: 6px 0 0;
   font-size: 10px;
   line-height: 1.5;
-  color: #c4c6d4;
+  color: var(--texto);
 }
 
 .acoes {
@@ -185,27 +185,27 @@ h1 {
 
 .btn-acao {
   padding: 7px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--borda);
   border-radius: 6px;
   background: transparent;
-  color: #c4c6d4;
+  color: var(--texto);
   font-family: inherit;
   font-size: 10px;
   cursor: pointer;
 }
 
 .btn-acao:hover {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.4);
+  color: var(--texto-forte);
+  border-color: var(--borda-forte);
 }
 
 .btn-acao.perigo {
-  border-color: rgba(255, 107, 107, 0.4);
-  color: #ff6b6b;
+  border-color: var(--vermelho-borda);
+  color: var(--vermelho-texto);
 }
 
 .btn-acao.perigo:hover {
-  background: rgba(255, 107, 107, 0.12);
+  background: var(--vermelho-fundo);
 }
 
 /* ---------- Painéis de edição e remoção ---------- */
@@ -213,7 +213,7 @@ h1 {
   margin-top: 14px;
   padding: 16px;
   border-radius: 8px;
-  background: #1a1c25;
+  background: var(--poco);
 }
 
 .painel label {
@@ -230,10 +230,10 @@ h1 {
   padding: 0 12px;
   margin-bottom: 14px;
   box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--borda-suave);
   border-radius: 6px;
-  background: #15161e;
-  color: #fff;
+  background: var(--campo);
+  color: var(--texto-forte);
   font-family: inherit;
   font-size: 12px;
 }
@@ -243,10 +243,10 @@ h1 {
   min-height: 72px;
   padding: 10px 12px;
   box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--borda-suave);
   border-radius: 6px;
-  background: #15161e;
-  color: #fff;
+  background: var(--campo);
+  color: var(--texto-forte);
   font-family: inherit;
   font-size: 12px;
   line-height: 1.5;
@@ -254,14 +254,14 @@ h1 {
 }
 
 .painel textarea::placeholder {
-  color: #6f7183;
+  color: var(--placeholder);
 }
 
 .painel input:focus,
 .painel select:focus,
 .painel textarea:focus {
   outline: none;
-  border-color: #4a69ff;
+  border-color: var(--marinho);
 }
 
 .duas-colunas {
@@ -282,15 +282,15 @@ h1 {
 }
 
 .campo-select option {
-  background: #15161e;
-  color: #fff;
+  background: var(--campo);
+  color: var(--texto-forte);
 }
 
 .seta {
   position: absolute;
   top: 11px;
   right: 12px;
-  color: #8e90a3;
+  color: var(--texto-suave);
   pointer-events: none;
 }
 
@@ -298,13 +298,13 @@ h1 {
   margin: 8px 0 0;
   font-size: 10px;
   line-height: 1.5;
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 .erro {
   margin: 6px 0 0;
   font-size: 11px;
-  color: #ff6b6b;
+  color: var(--vermelho-texto);
 }
 
 .painel-botoes {
@@ -317,8 +317,8 @@ h1 {
   padding: 8px 16px;
   border: none;
   border-radius: 6px;
-  background: #4a69ff;
-  color: #fff;
+  background: var(--marinho);
+  color: var(--sobre-marinho);
   font-family: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -326,31 +326,31 @@ h1 {
 }
 
 .btn-confirmar:hover {
-  background: #5d79ff;
+  background: var(--marinho-hover);
 }
 
 .btn-confirmar.perigo {
-  background: #d94f4f;
+  background: var(--vermelho);
 }
 
 .btn-confirmar.perigo:hover {
-  background: #e86060;
+  background: var(--vermelho-hover);
 }
 
 .btn-cancelar {
   padding: 8px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--borda);
   border-radius: 6px;
   background: transparent;
-  color: #c4c6d4;
+  color: var(--texto);
   font-family: inherit;
   font-size: 11px;
   cursor: pointer;
 }
 
 .btn-cancelar:hover {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.4);
+  color: var(--texto-forte);
+  border-color: var(--borda-forte);
 }
 
 .aba:focus-visible,
@@ -358,7 +358,7 @@ h1 {
 .btn-acao:focus-visible,
 .btn-confirmar:focus-visible,
 .btn-cancelar:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--marinho);
   outline-offset: 2px;
 }
 
@@ -375,7 +375,7 @@ h1 {
 
 .vazio .dica {
   font-size: 11px;
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 @media (max-width: 600px) {
@@ -407,12 +407,12 @@ h1 {
 }
 
 .btn-acao.primario {
-  border-color: rgba(92, 196, 92, 0.5);
-  color: #8fd88f;
+  border-color: var(--verde);
+  color: var(--verde-texto);
 }
 
 .btn-acao.primario:hover {
-  background: rgba(92, 196, 92, 0.14);
+  background: var(--verde-fundo);
 }
 
 .btn-acao:disabled,
@@ -425,15 +425,15 @@ h1 {
   margin-left: 8px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: rgba(108, 188, 255, 0.14);
-  color: #6cbcff;
+  background: var(--marinho-fundo);
+  color: var(--marinho);
   font-size: 10px;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .detalhe.espera {
-  color: #e0b84a;
+  color: var(--ambar-texto);
 }
 
 .link-conversa {
@@ -441,7 +441,7 @@ h1 {
   padding: 0;
   border: none;
   background: none;
-  color: #6cbcff;
+  color: var(--marinho);
   font-family: inherit;
   font-size: 11px;
   text-decoration: underline;
@@ -449,14 +449,14 @@ h1 {
 }
 
 .link-conversa:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--marinho);
   outline-offset: 2px;
 }
 
 .dica-aba {
   margin: -8px 0 14px;
   font-size: 11px;
-  color: #a3a5b8;
+  color: var(--texto-suave);
 }
 
 .rotulo {
@@ -480,8 +480,8 @@ h1 {
   gap: 6px;
   padding: 4px 6px 4px 10px;
   border-radius: 4px;
-  background: rgba(74, 105, 255, 0.18);
-  color: #9db0ff;
+  background: var(--marinho-fundo);
+  color: var(--marinho);
   font-size: 11px;
 }
 
@@ -501,7 +501,7 @@ h1 {
 }
 
 .chip button:hover {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--hover);
 }
 
 .campo-select + .duas-colunas,

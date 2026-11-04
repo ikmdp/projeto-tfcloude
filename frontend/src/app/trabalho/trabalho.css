@@ -7,12 +7,12 @@
   display: inline-block;
   margin-bottom: 16px;
   font-size: 11px;
-  color: #8e90a3;
+  color: var(--texto-suave);
   text-decoration: none;
 }
 
 .voltar:hover {
-  color: #fff;
+  color: var(--texto-forte);
 }
 
 .secao {
@@ -20,7 +20,7 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #4aa8f0;
+  color: var(--marinho);
 }
 
 .cabecalho {
@@ -48,14 +48,14 @@ h2 {
 .etapa {
   margin: 0 0 20px;
   font-size: 12px;
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 .erro-geral {
   padding: 14px 16px;
   border-radius: 8px;
-  background: rgba(255, 107, 107, 0.1);
-  color: #ff8a8a;
+  background: var(--vermelho-fundo);
+  color: var(--vermelho-texto);
   font-size: 12px;
 }
 
@@ -63,7 +63,7 @@ h2 {
   margin-bottom: 16px;
   padding: 22px 20px;
   border-radius: 10px;
-  background: #1f212b;
+  background: var(--superficie);
 }
 
 .status {
@@ -76,28 +76,28 @@ h2 {
 }
 
 .status.analise {
-  background: rgba(224, 184, 74, 0.12);
-  color: #e0b84a;
+  background: var(--ambar-fundo);
+  color: var(--ambar-texto);
 }
 .status.ajustes {
-  background: rgba(108, 188, 255, 0.12);
-  color: #6cbcff;
+  background: var(--marinho-fundo);
+  color: var(--marinho);
 }
 .status.espera {
-  background: rgba(176, 140, 255, 0.12);
+  background: var(--marinho-fundo);
   color: #b08cff;
 }
 .status.aprovado {
-  background: rgba(92, 196, 92, 0.12);
-  color: #5cc45c;
+  background: var(--verde-fundo);
+  color: var(--verde-texto);
 }
 .status.reprovado {
-  background: rgba(255, 107, 107, 0.12);
-  color: #ff6b6b;
+  background: var(--vermelho-fundo);
+  color: var(--vermelho-texto);
 }
 .status.removido {
-  background: rgba(142, 144, 163, 0.14);
-  color: #8e90a3;
+  background: var(--poco);
+  color: var(--texto-suave);
 }
 
 .aviso {
@@ -108,7 +108,7 @@ h2 {
   margin-bottom: 16px;
   padding: 12px 16px;
   border-radius: 8px;
-  background: rgba(74, 105, 255, 0.14);
+  background: var(--marinho-fundo);
   font-size: 11px;
 }
 
@@ -134,7 +134,7 @@ h2 {
 .dados dt {
   margin-bottom: 4px;
   font-size: 9px;
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 .dados dd {
@@ -153,8 +153,8 @@ h2 {
 .palavra {
   padding: 4px 10px;
   border-radius: 4px;
-  background: rgba(74, 105, 255, 0.18);
-  color: #9db0ff;
+  background: var(--marinho-fundo);
+  color: var(--marinho);
   font-size: 10px;
 }
 
@@ -164,7 +164,7 @@ h2 {
   justify-content: space-between;
   gap: 16px;
   padding: 12px 14px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--borda-suave);
   border-radius: 8px;
 }
 
@@ -184,7 +184,7 @@ h2 {
 .dica {
   margin: 0;
   font-size: 10px;
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 .vazio {
@@ -209,23 +209,23 @@ h2 {
 .btn-principal {
   display: inline-block;
   margin-top: 16px;
-  background: #4a69ff;
-  color: #fff;
+  background: var(--marinho);
+  color: var(--sobre-marinho);
 }
 
 .btn-principal:hover {
-  background: #5d79ff;
+  background: var(--marinho-hover);
 }
 
 .btn-secundario {
   flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--borda);
   background: transparent;
-  color: #e4e5ee;
+  color: var(--texto);
 }
 
 .btn-secundario:hover:not(:disabled) {
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: var(--borda-forte);
 }
 
 button:disabled {
@@ -234,7 +234,7 @@ button:disabled {
 }
 
 .decisao {
-  border: 1px solid rgba(74, 105, 255, 0.35);
+  border: 1px solid var(--marinho-borda);
 }
 
 label {
@@ -258,10 +258,10 @@ textarea {
   box-sizing: border-box;
   margin-bottom: 10px;
   padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--borda);
   border-radius: 6px;
   background: #15161d;
-  color: #fff;
+  color: var(--texto-forte);
   font-family: inherit;
   font-size: 12px;
   line-height: 1.5;
@@ -269,14 +269,14 @@ textarea {
 }
 
 textarea:focus-visible {
-  outline: 2px solid #4a69ff;
+  outline: 2px solid var(--marinho);
   outline-offset: 1px;
 }
 
 .erro {
   margin: -2px 0 10px;
   font-size: 11px;
-  color: #ff6b6b;
+  color: var(--vermelho-texto);
 }
 
 .botoes {
@@ -288,17 +288,17 @@ textarea:focus-visible {
 
 .btn-aprovar {
   background: #2f8f4a;
-  color: #fff;
+  color: var(--texto-forte);
 }
 
 .btn-correcao {
-  background: rgba(108, 188, 255, 0.16);
-  color: #6cbcff;
+  background: var(--marinho-fundo);
+  color: var(--marinho);
 }
 
 .btn-reprovar {
-  background: rgba(255, 107, 107, 0.16);
-  color: #ff8a8a;
+  background: var(--vermelho-fundo);
+  color: var(--vermelho-texto);
 }
 
 .conversa {
@@ -312,12 +312,12 @@ textarea:focus-visible {
 }
 
 .mensagem + .mensagem {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--borda-suave);
 }
 
 .mensagem.destaque {
   padding-left: 12px;
-  border-left: 2px solid #6cbcff;
+  border-left: 2px solid var(--marinho);
 }
 
 .mensagem-topo {
@@ -331,20 +331,20 @@ textarea:focus-visible {
 
 .papel,
 .quando {
-  color: #8e90a3;
+  color: var(--texto-suave);
 }
 
 .tipo {
   padding: 2px 8px;
   border-radius: 4px;
-  background: rgba(108, 188, 255, 0.14);
-  color: #6cbcff;
+  background: var(--marinho-fundo);
+  color: var(--marinho);
   font-weight: 600;
 }
 
 .tipo.perigo {
-  background: rgba(255, 107, 107, 0.14);
-  color: #ff8a8a;
+  background: var(--vermelho-fundo);
+  color: var(--vermelho-texto);
 }
 
 .mensagem-texto {
@@ -365,7 +365,7 @@ textarea:focus-visible {
   padding: 0;
   border: none;
   background: transparent;
-  color: #4aa8f0;
+  color: var(--marinho);
   font-family: inherit;
   font-size: 11px;
   cursor: pointer;
