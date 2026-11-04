@@ -8,7 +8,7 @@
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.04em;
-  color: #4aa8f0;
+  color: var(--marinho);
 }
 
 h1 {
@@ -21,7 +21,7 @@ h1 {
   margin: 0 0 24px;
   font-size: 12px;
   line-height: 1.6;
-  color: #a3a5b8;
+  color: var(--texto-suave);
 }
 
 .so-leitor {
@@ -37,22 +37,22 @@ h1 {
   margin: 0 0 16px;
   padding: 10px 14px;
   border-radius: 8px;
-  background: rgba(92, 196, 92, 0.12);
-  color: #8fd88f;
+  background: var(--verde-fundo);
+  color: var(--verde-texto);
   font-size: 11px;
   line-height: 1.5;
 }
 
 .aviso.atencao {
-  background: rgba(224, 184, 74, 0.12);
-  color: #e0b84a;
+  background: var(--ambar-fundo);
+  color: var(--ambar-texto);
 }
 
 .cartao {
   margin-bottom: 16px;
   padding: 20px;
   border-radius: 10px;
-  background: #1f212b;
+  background: var(--superficie);
 }
 
 h2 {
@@ -86,22 +86,22 @@ select {
   height: 40px;
   padding: 0 12px;
   box-sizing: border-box;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--borda-suave);
   border-radius: 8px;
-  background: #1a1c25;
-  color: #fff;
+  background: var(--campo);
+  color: var(--texto-forte);
   font-family: inherit;
   font-size: 12px;
 }
 
 input::placeholder {
-  color: #6f7183;
+  color: var(--placeholder);
 }
 
 input:focus,
 select:focus {
   outline: none;
-  border-color: #4a69ff;
+  border-color: var(--marinho);
 }
 
 .campo-select {
@@ -116,15 +116,15 @@ select:focus {
 }
 
 .campo-select option {
-  background: #1a1c25;
-  color: #fff;
+  background: var(--campo);
+  color: var(--texto-forte);
 }
 
 .seta {
   position: absolute;
   top: 12px;
   right: 12px;
-  color: #a3a5b8;
+  color: var(--texto-suave);
   pointer-events: none;
 }
 
@@ -133,8 +133,8 @@ select:focus {
   padding: 0 18px;
   border: none;
   border-radius: 8px;
-  background: #4a69ff;
-  color: #fff;
+  background: var(--marinho);
+  color: var(--sobre-marinho);
   font-family: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -142,7 +142,7 @@ select:focus {
 }
 
 .btn-add:hover:not(:disabled) {
-  background: #5d79ff;
+  background: var(--marinho-hover);
 }
 
 .btn-add:disabled {
@@ -153,7 +153,7 @@ select:focus {
 .erro {
   margin: 10px 0 0;
   font-size: 11px;
-  color: #ff8a8a;
+  color: var(--vermelho-texto);
 }
 
 /* ---------- Lista ---------- */
@@ -164,7 +164,7 @@ select:focus {
 .vazio {
   margin: 12px 0 0;
   font-size: 11px;
-  color: #a3a5b8;
+  color: var(--texto-suave);
 }
 
 .itens {
@@ -178,7 +178,7 @@ select:focus {
 }
 
 .item + .item {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid var(--borda-suave);
 }
 
 .linha {
@@ -201,7 +201,7 @@ select:focus {
 .uso {
   margin: 0;
   font-size: 10px;
-  color: #a3a5b8;
+  color: var(--texto-suave);
   overflow-wrap: anywhere;
 }
 
@@ -216,18 +216,18 @@ select:focus {
 
 .btn-sec {
   padding: 6px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid var(--borda);
   border-radius: 6px;
   background: transparent;
-  color: #c4c6d4;
+  color: var(--texto);
   font-family: inherit;
   font-size: 10px;
   cursor: pointer;
 }
 
 .btn-sec:hover:not(:disabled) {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.45);
+  color: var(--texto-forte);
+  border-color: var(--borda-forte);
 }
 
 .btn-sec:disabled {
@@ -237,31 +237,31 @@ select:focus {
 
 .btn-remover {
   padding: 6px 12px;
-  border: 1px solid rgba(255, 107, 107, 0.4);
+  border: 1px solid var(--vermelho-borda);
   border-radius: 6px;
   background: transparent;
-  color: #ff8a8a;
+  color: var(--vermelho-texto);
   font-family: inherit;
   font-size: 10px;
   cursor: pointer;
 }
 
 .btn-remover:hover {
-  background: rgba(255, 107, 107, 0.12);
+  background: var(--vermelho-fundo);
 }
 
 .confirmacao {
   margin-top: 12px;
   padding: 14px;
   border-radius: 8px;
-  background: #1a1c25;
+  background: var(--poco);
 }
 
 .confirmacao p {
   margin: 0 0 12px;
   font-size: 11px;
   line-height: 1.6;
-  color: #c4c6d4;
+  color: var(--texto);
 }
 
 .botoes {
@@ -273,8 +273,8 @@ select:focus {
   padding: 8px 16px;
   border: none;
   border-radius: 6px;
-  background: #d94f4f;
-  color: #fff;
+  background: var(--vermelho);
+  color: var(--sobre-marinho);
   font-family: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -282,23 +282,23 @@ select:focus {
 }
 
 .btn-confirmar:hover {
-  background: #e86060;
+  background: var(--vermelho-hover);
 }
 
 .btn-cancelar {
   padding: 8px 16px;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 1px solid var(--borda);
   border-radius: 6px;
   background: transparent;
-  color: #c4c6d4;
+  color: var(--texto);
   font-family: inherit;
   font-size: 11px;
   cursor: pointer;
 }
 
 .btn-cancelar:hover {
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.4);
+  color: var(--texto-forte);
+  border-color: var(--borda-forte);
 }
 
 .btn-add:focus-visible,
@@ -306,7 +306,7 @@ select:focus {
 .btn-remover:focus-visible,
 .btn-confirmar:focus-visible,
 .btn-cancelar:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--marinho);
   outline-offset: 2px;
 }
 
@@ -330,3 +330,7 @@ select:focus {
     justify-content: flex-start;
   }
 }
+
+.link-convite { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+.link-convite p { width: 100%; margin: 0; font-size: 13px; }
+.link-convite input { flex: 1; min-width: 220px; }
