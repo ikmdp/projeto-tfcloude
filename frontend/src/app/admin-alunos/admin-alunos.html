@@ -1,12 +1,28 @@
 <p class="secao">COORDENAÇÃO</p>
 <h1>Alunos</h1>
 <p class="subtitulo">
-  Só quem foi cadastrado aqui entra como aluno. O convite chega no e-mail institucional, e o aluno
-  cria a própria senha.
+  Só quem foi cadastrado aqui entra como aluno. Ao cadastrar, você recebe um link para o aluno
+  criar a própria senha.
 </p>
 
 @if (aviso()) {
   <p class="aviso" [class.atencao]="avisoAtencao()" role="status">{{ aviso() }}</p>
+}
+
+@if (linkConvite()) {
+  <div class="link-convite">
+    <p>Link para criar a senha (vale por 48 horas):</p>
+    <input
+      type="text"
+      readonly
+      aria-label="Link para criar a senha"
+      [value]="linkConvite()"
+      (focus)="$any($event.target).select()"
+    />
+    <button type="button" class="btn-add" (click)="copiarLink()">
+      {{ copiado() ? 'Copiado!' : 'Copiar link' }}
+    </button>
+  </div>
 }
 
 <section class="cartao">
@@ -136,7 +152,7 @@
                   [disabled]="reenviandoId() === a.id"
                   (click)="reenviar(a)"
                 >
-                  {{ reenviandoId() === a.id ? 'Enviando...' : 'Reenviar convite' }}
+                  {{ reenviandoId() === a.id ? 'Gerando...' : 'Gerar novo link' }}
                 </button>
               }
 
