@@ -50,6 +50,8 @@ export class AdminAlunos implements OnInit {
   erro = signal('');
   aviso = signal('');
   avisoAtencao = signal(false);
+  linkConvite = signal('');
+  copiado = signal(false);
   enviando = signal(false);
   reenviandoId = signal<string | null>(null);
   removendoId = signal<string | null>(null);
@@ -110,7 +112,13 @@ export class AdminAlunos implements OnInit {
         turma,
         turno: this.novoTurno,
       });
-      this.mostrarConvite(resposta.aluno.nome, resposta.aluno.email, resposta.convite, true);
+      this.mostrarConvite(
+        resposta.aluno.nome,
+        resposta.aluno.email,
+        resposta.convite,
+        true,
+        resposta.linkConvite,
+      );
 
       this.novoNome = '';
       this.novoEmail = '';
@@ -128,9 +136,16 @@ export class AdminAlunos implements OnInit {
 
     this.reenviandoId.set(aluno.id);
     this.aviso.set('');
+    this.linkConvite.set('');
     try {
       const resposta = await this.api.reenviarConvite(aluno.id);
-      this.mostrarConvite(resposta.aluno.nome, resposta.aluno.email, resposta.convite, false);
+      this.mostrarConvite(
+        resposta.aluno.nome,
+        resposta.aluno.email,
+        resposta.convite,
+        false,
+        resposta.linkConvite,
+      );
       await this.carregar();
     } catch (erro) {
       this.erroLista.set(mensagemErro(erro));
@@ -142,6 +157,7 @@ export class AdminAlunos implements OnInit {
   pedirRemocao(aluno: Aluno) {
     this.removendoId.set(aluno.id);
     this.aviso.set('');
+    this.linkConvite.set('');
   }
 
   cancelarRemocao() {
@@ -164,7 +180,25 @@ export class AdminAlunos implements OnInit {
     return [a.curso, a.turma, a.turno].filter(Boolean).join(' · ');
   }
 
-  private mostrarConvite(nome: string, email: string, estado: EstadoConvite, novo: boolean) {
+  async copiarLink() {
+    try {
+      await navigator.clipboard.writeText(this.linkConvite());
+      this.copiado.set(true);
+    } catch {
+      // Sem permissão de área de transferência: o campo do link continua selecionável.
+    }
+  }
+
+  private mostrarConvite(
+    nome: string,
+    email: string,
+    estado: EstadoConvite,
+    novo: boolean,
+    link?: string,
+  ) {
+    this.linkConvite.set(link ?? '');
+    this.copiado.set(false);
+
     if (estado === 'enviado') {
       this.avisoAtencao.set(false);
       this.aviso.set(
@@ -175,8 +209,8 @@ export class AdminAlunos implements OnInit {
     } else {
       this.avisoAtencao.set(true);
       this.aviso.set(
-        `${nome} foi ${novo ? 'cadastrado(a)' : 'atualizado(a)'}, mas o e-mail do convite não pôde ser enviado. ` +
-          'Confira a configuração de e-mail do servidor e use "Reenviar convite".',
+        `${nome} foi ${novo ? 'cadastrado(a)' : 'atualizado(a)'}, mas o e-mail não pôde ser enviado. ` +
+          'Copie o link abaixo e envie ao aluno(a) por outro meio.',
       );
     }
   }
