@@ -1,0 +1,237 @@
+@url = http://localhost:3000/api
+
+### C1. Login do chefe
+# @name loginChefe
+POST {{url}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@gmail.com",
+  "senha": "{{$dotenv ADMIN_SENHA}}"
+}
+
+### ======== ADMINISTRADORES ========
+
+### C2. Chefe cadastra um administrador (201, nome "Adm - Maria Souza")
+POST {{url}}/admins
+Authorization: Bearer {{loginChefe.response.body.token}}
+Content-Type: application/json
+
+{
+  "nome": "Maria Souza",
+  "email": "maria.admin@gmail.com"
+}
+
+### C3. E-mail fora do padrão nome.admin@gmail.com (400)
+POST {{url}}/admins
+Authorization: Bearer {{loginChefe.response.body.token}}
+Content-Type: application/json
+
+{
+  "nome": "Joao Teste",
+  "email": "joao@gmail.com"
+}
+
+### C4. Ativar o administrador (cole o token do terminal)
+@tokenAdmin = COLE-AQUI-O-TOKEN-DO-ADMIN
+# @name ativarAdmin
+POST {{url}}/auth/definir-senha
+Content-Type: application/json
+
+{
+  "token": "{{tokenAdmin}}",
+  "senha": "senhaAdmin123"
+}
+
+### C5. Login do administrador
+# @name loginAdmin2
+POST {{url}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "maria.admin@gmail.com",
+  "senha": "senhaAdmin123"
+}
+
+### C6. O administrador tentando cadastrar outro administrador (403)
+POST {{url}}/admins
+Authorization: Bearer {{loginAdmin2.response.body.token}}
+Content-Type: application/json
+
+{
+  "nome": "Intruso Teste",
+  "email": "intruso.admin@gmail.com"
+}
+
+### C7. Lista de administradores pelo chefe (o chefe primeiro, com "chefe": true)
+# @name listaAdmins
+GET {{url}}/admins
+Authorization: Bearer {{loginChefe.response.body.token}}
+
+### C8. O administrador faz coisas de coordenação (cadastra um professor: 201)
+POST {{url}}/professores
+Authorization: Bearer {{loginAdmin2.response.body.token}}
+Content-Type: application/json
+
+{
+  "nome": "Carlos Lima",
+  "email": "carlos.prof@gmail.com"
+}
+
+### C9. Professor com e-mail do domínio dos alunos (400)
+POST {{url}}/professores
+Authorization: Bearer {{loginChefe.response.body.token}}
+Content-Type: application/json
+
+{
+  "nome": "Professor Falso",
+  "email": "prof-falso@tfcloude.com"
+}
+
+### ======== ALUNOS ========
+
+### A1. Cadastrar o aluno (201: "email" institucional gerado e "emailPessoal" preservado)
+POST {{url}}/alunos
+Authorization: Bearer {{loginChefe.response.body.token}}
+Content-Type: application/json
+
+{
+  "nome": "Ana Lima",
+  "emailPessoal": "ana.pessoal@gmail.com",
+  "curso": "Informática",
+  "turma": "3º A",
+  "turno": "Noite"
+}
+
+### A2. Outra aluna com o mesmo nome (201: "ana-lima-2@tfcloude.com")
+POST {{url}}/alunos
+Authorization: Bearer {{loginChefe.response.body.token}}
+Content-Type: application/json
+
+{
+  "nome": "Ana Lima",
+  "emailPessoal": "outra.ana@gmail.com",
+  "curso": "Informática",
+  "turma": "3º B",
+  "turno": "Manhã"
+}
+
+### A3. Mesmo e-mail pessoal de novo (409)
+POST {{url}}/alunos
+Authorization: Bearer {{loginChefe.response.body.token}}
+Content-Type: application/json
+
+{
+  "nome": "Ana Lima Repetida",
+  "emailPessoal": "ana.pessoal@gmail.com",
+  "curso": "Informática",
+  "turma": "3º A",
+  "turno": "Noite"
+}
+
+### A4. E-mail pessoal do domínio institucional (400)
+POST {{url}}/alunos
+Authorization: Bearer {{loginChefe.response.body.token}}
+Content-Type: application/json
+
+{
+  "nome": "Bruno Costa",
+  "emailPessoal": "bruno-costa@tfcloude.com",
+  "curso": "Informática",
+  "turma": "3º A",
+  "turno": "Noite"
+}
+
+### A5. Entrar com o e-mail institucional ANTES de ativar a conta (401)
+POST {{url}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "ana-lima@tfcloude.com",
+  "senha": "qualquersenha"
+}
+
+### A6. Ativar a conta do aluno (cole o token do terminal: o link foi "enviado" para ana.pessoal@gmail.com)
+@tokenAluno = COLE-AQUI-O-TOKEN-DA-ANA
+POST {{url}}/auth/definir-senha
+Content-Type: application/json
+
+{
+  "token": "{{tokenAluno}}",
+  "senha": "senhaAluno123"
+}
+
+### A7. Entrar com o e-mail PESSOAL (401: só o institucional entra)
+POST {{url}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "ana.pessoal@gmail.com",
+  "senha": "senhaAluno123"
+}
+
+### A8. Entrar com o e-mail INSTITUCIONAL (200, "papel": "aluno")
+# @name loginAluno
+POST {{url}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "ana-lima@tfcloude.com",
+  "senha": "senhaAluno123"
+}
+
+### A9. Esqueci a senha pelo e-mail institucional (200; no terminal, o link vai para ana.pessoal@gmail.com)
+POST {{url}}/auth/esqueci-senha
+Content-Type: application/json
+
+{
+  "email": "ana-lima@tfcloude.com"
+}
+
+### A10. Esqueci a senha pelo e-mail pessoal (200 com a mesma mensagem, mas NENHUM link no terminal)
+POST {{url}}/auth/esqueci-senha
+Content-Type: application/json
+
+{
+  "email": "ana.pessoal@gmail.com"
+}
+
+### ======== VISUALIZADOR ========
+
+### V1. Cadastro aberto com e-mail do domínio dos alunos (400)
+POST {{url}}/auth/cadastro
+Content-Type: application/json
+
+{
+  "nome": "Espertinho Teste",
+  "email": "ana-lima-3@tfcloude.com",
+  "senha": "senha1234"
+}
+
+### V2. Cadastro aberto com e-mail comum (201, "papel": "visualizador")
+POST {{url}}/auth/cadastro
+Content-Type: application/json
+
+{
+  "nome": "Visitante Teste",
+  "email": "visitante@gmail.com",
+  "senha": "senha1234"
+}
+
+### ======== HISTÓRICO E REMOÇÃO ========
+
+### H1. Registro de atividades (cadastro do professor aparece por "Adm - Maria Souza")
+GET {{url}}/atividades
+Authorization: Bearer {{loginChefe.response.body.token}}
+
+### H2. Chefe tentando remover a própria conta (400)
+DELETE {{url}}/admins/{{listaAdmins.response.body.$[0].id}}
+Authorization: Bearer {{loginChefe.response.body.token}}
+
+### H3. Chefe remove o administrador (204)
+DELETE {{url}}/admins/{{listaAdmins.response.body.$[1].id}}
+Authorization: Bearer {{loginChefe.response.body.token}}
+
+### H4. Sessão antiga do administrador removido (401)
+GET {{url}}/auth/eu
+Authorization: Bearer {{loginAdmin2.response.body.token}}
