@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AdminsModule } from './admins/admins.module.js';
 import { AlunosModule } from './alunos/alunos.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
@@ -33,6 +34,7 @@ import { UsuariosModule } from './usuarios/usuarios.module.js';
     AuthModule,
     ProfessoresModule,
     AlunosModule,
+    AdminsModule,
     AtividadesModule,
     CursosModule,
     EnviosModule,
