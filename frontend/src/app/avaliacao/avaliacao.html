@@ -14,7 +14,8 @@
     [attr.aria-pressed]="aba() === 'publicacao'"
     (click)="trocarAba('publicacao')"
   >
-    Aguardando publicação ({{ publicacao().length }})
+    Aguardando publicação
+    <span class="contador">{{ publicacao().length }}</span>
   </button>
   <button
     type="button"
@@ -23,7 +24,8 @@
     [attr.aria-pressed]="aba() === 'professores'"
     (click)="trocarAba('professores')"
   >
-    Com os professores ({{ comProfessor().length }})
+    Com os professores
+    <span class="contador">{{ comProfessor().length }}</span>
   </button>
 </div>
 
@@ -76,31 +78,35 @@
               </button>
             </div>
 
-            <div class="acoes">
-              <button
-                type="button"
-                class="btn-acao"
-                [disabled]="baixandoId() === t.id"
-                (click)="baixar(t)"
-              >
-                {{ baixandoId() === t.id ? 'Baixando...' : 'Ler PDF' }}
-              </button>
+            <div class="lado">
+              <span [class]="'etq ' + classe(t.status)">{{ t.status }}</span>
 
-              @if (aba() === 'publicacao') {
-                <button type="button" class="btn-acao primario" (click)="abrirPainel(t, 'publicar')">
-                  Publicar
+              <div class="acoes">
+                <button
+                  type="button"
+                  class="btn-acao"
+                  [disabled]="baixandoId() === t.id"
+                  (click)="baixar(t)"
+                >
+                  {{ baixandoId() === t.id ? 'Baixando...' : 'Ler PDF' }}
                 </button>
-              } @else {
-                <button type="button" class="btn-acao primario" (click)="abrirPainel(t, 'aprovar')">
-                  Aprovar
+
+                @if (aba() === 'publicacao') {
+                  <button type="button" class="btn-acao primario" (click)="abrirPainel(t, 'publicar')">
+                    Publicar
+                  </button>
+                } @else {
+                  <button type="button" class="btn-acao primario" (click)="abrirPainel(t, 'aprovar')">
+                    Aprovar
+                  </button>
+                }
+                <button type="button" class="btn-acao" (click)="abrirPainel(t, 'correcao')">
+                  Pedir correção
                 </button>
-              }
-              <button type="button" class="btn-acao" (click)="abrirPainel(t, 'correcao')">
-                Pedir correção
-              </button>
-              <button type="button" class="btn-acao perigo" (click)="abrirPainel(t, 'reprovar')">
-                Reprovar
-              </button>
+                <button type="button" class="btn-acao perigo" (click)="abrirPainel(t, 'reprovar')">
+                  Reprovar
+                </button>
+              </div>
             </div>
           </div>
 

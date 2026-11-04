@@ -2,7 +2,7 @@ import { Component, OnInit, PLATFORM_ID, computed, inject, signal } from '@angul
 import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Conversa } from '../conversa/conversa';
-import { descreverQuando } from '../servicos/apresentacao';
+import { classeStatus, descreverQuando } from '../servicos/apresentacao';
 import { ContadorFila } from '../servicos/contador-fila';
 import { DecisaoTrabalho, EnviosApi, Trabalho } from '../servicos/envios-api';
 import { mensagemErro } from '../servicos/erros';
@@ -15,13 +15,14 @@ const OBRIGATORIOS: DecisaoTrabalho[] = ['correcao', 'reprovar'];
   selector: 'app-avaliacao',
   imports: [FormsModule, Conversa],
   templateUrl: './avaliacao.html',
-  // Remova a linha styleUrl ou styleUrls e aponte para o estilo global ou deixe sem estilo local:
+  styleUrl: './avaliacao.css',
 })
-
 export class Avaliacao implements OnInit {
   private api = inject(EnviosApi);
   private contador = inject(ContadorFila);
   private ehNavegador = isPlatformBrowser(inject(PLATFORM_ID));
+
+  classe = classeStatus;
 
   aba = signal<Aba>('publicacao');
   publicacao = signal<Trabalho[]>([]);
