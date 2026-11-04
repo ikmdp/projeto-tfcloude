@@ -1,9 +1,38 @@
+/* Tela de trabalhos (professor e aluno). Usa só as cores definidas em styles.css. */
+
+:host {
+  display: block;
+}
+
+/* ---------- Cabeçalho ---------- */
 .cabecalho {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
   margin-bottom: 4px;
+}
+
+.secao {
+  margin: 0 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--marinho);
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  color: var(--texto-forte);
+}
+
+.subtitulo {
+  margin: 0 0 20px;
+  max-width: 720px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--texto-suave);
 }
 
 .btn-principal {
@@ -27,23 +56,385 @@ a.btn-acao:focus-visible {
   outline-offset: 2px;
 }
 
-a.btn-acao {
-  display: inline-block;
-  text-decoration: none;
+/* ---------- Aviso ---------- */
+.aviso {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--verde-fundo);
+  color: var(--verde-texto);
+  font-size: 13px;
 }
 
-.linha-status {
+/* ---------- Resumo ---------- */
+.resumo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+  max-width: 900px;
+}
+
+.resumo-item {
+  padding: 14px 16px;
+  border: 1px solid var(--borda-suave);
+  border-top: 3px solid var(--marinho);
+  border-radius: 12px;
+  background: var(--superficie);
+}
+
+.numero {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--marinho);
+}
+
+.resumo-rotulo {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+/* ---------- Abas ---------- */
+.abas {
   display: flex;
   flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.aba {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin: 10px 0 0;
+  padding: 8px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--texto);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.aba:hover {
+  background: var(--hover);
+}
+
+.aba.ativa {
+  border-color: var(--marinho);
+  background: var(--marinho);
+  color: var(--sobre-marinho);
+  font-weight: 600;
+}
+
+.aba:focus-visible {
+  outline: 2px solid var(--marinho);
+  outline-offset: 2px;
+}
+
+.contador {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--marinho-fundo);
+  color: var(--marinho);
   font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.aba.ativa .contador {
+  background: rgba(255, 255, 255, 0.22);
+  color: var(--sobre-marinho);
+}
+
+/* ---------- Cartão e lista ---------- */
+.cartao {
+  max-width: 960px;
+  padding: 4px 20px;
+  border: 1px solid var(--borda-suave);
+  border-radius: 14px;
+  background: var(--superficie);
+}
+
+.vazio {
+  padding: 36px 12px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--texto-forte);
+}
+
+.vazio p {
+  margin: 0;
+}
+
+.dica {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.trabalho {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--borda-suave);
+}
+
+.trabalho:last-child {
+  border-bottom: 0;
+}
+
+.linha {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.info {
+  min-width: 0;
+  flex: 1;
+}
+
+.titulo {
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--texto-forte);
+}
+
+.selo-versao {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--poco);
+  color: var(--texto-suave);
+  font-size: 11px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.detalhe {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+.espera {
+  color: var(--ardosia);
+}
+
+.situacao {
+  margin: 10px 0 0;
+  font-size: 12px;
   color: var(--texto);
 }
 
-@media (max-width: 600px) {
-  .cabecalho {
+.link-conversa {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--marinho);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.link-conversa:hover {
+  color: var(--marinho-hover);
+}
+
+/* ---------- Lado direito: situação e ações ---------- */
+.lado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn-acao {
+  display: inline-block;
+  padding: 7px 14px;
+  border: 1px solid var(--marinho-borda);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--marinho);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-acao:hover:not(:disabled) {
+  background: var(--marinho-fundo);
+}
+
+.btn-acao.primario {
+  border-color: var(--marinho);
+  background: var(--marinho);
+  color: var(--sobre-marinho);
+}
+
+.btn-acao.primario:hover:not(:disabled) {
+  background: var(--marinho-hover);
+}
+
+.btn-acao.perigo {
+  border-color: var(--vermelho-borda);
+  color: var(--vermelho-texto);
+}
+
+.btn-acao.perigo:hover:not(:disabled) {
+  background: var(--vermelho-fundo);
+}
+
+.btn-acao:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btn-acao:focus-visible,
+.btn-confirmar:focus-visible,
+.btn-cancelar:focus-visible,
+.link-conversa:focus-visible {
+  outline: 2px solid var(--marinho);
+  outline-offset: 2px;
+}
+
+/* ---------- Painel de avaliação ---------- */
+.painel {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid var(--borda-suave);
+  border-radius: 12px;
+  background: var(--poco);
+}
+
+.painel label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto-forte);
+}
+
+.painel textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--campo);
+  color: var(--texto-forte);
+  font: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+
+.painel textarea::placeholder {
+  color: var(--placeholder);
+}
+
+.painel textarea:focus {
+  outline: 2px solid var(--marinho-borda);
+  border-color: var(--marinho);
+}
+
+.dica-painel {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+.erro {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--vermelho-texto);
+}
+
+.painel-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.btn-confirmar {
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--marinho);
+  color: var(--sobre-marinho);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-confirmar:hover:not(:disabled) {
+  background: var(--marinho-hover);
+}
+
+.btn-confirmar.perigo {
+  background: var(--vermelho);
+}
+
+.btn-confirmar.perigo:hover:not(:disabled) {
+  background: var(--vermelho-hover);
+}
+
+.btn-confirmar:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btn-cancelar {
+  padding: 9px 16px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--campo);
+  color: var(--texto);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-cancelar:hover {
+  background: var(--hover);
+}
+
+/* ---------- Telas pequenas ---------- */
+@media (max-width: 700px) {
+  .cabecalho,
+  .linha {
     flex-direction: column;
+  }
+
+  .lado {
+    align-items: flex-start;
+  }
+
+  .acoes {
+    justify-content: flex-start;
   }
 }

@@ -17,6 +17,15 @@
   <p class="aviso" role="status">{{ aviso() }}</p>
 }
 
+<div class="resumo">
+  @for (a of abas; track a.id) {
+    <div class="resumo-item">
+      <p class="numero">{{ grupos()[a.id].length }}</p>
+      <p class="resumo-rotulo">{{ a.rotulo.toLowerCase() }}</p>
+    </div>
+  }
+</div>
+
 <div class="abas" role="group" aria-label="Situação dos trabalhos">
   @for (a of abas; track a.id) {
     <button
@@ -26,7 +35,8 @@
       [attr.aria-pressed]="aba() === a.id"
       (click)="escolher(a.id)"
     >
-      {{ a.rotulo }} ({{ grupos()[a.id].length }})
+      {{ a.rotulo }}
+      <span class="contador">{{ grupos()[a.id].length }}</span>
     </button>
   }
 </div>
@@ -59,10 +69,7 @@
               <p class="detalhe">{{ detalhe(t) }}</p>
               <p class="detalhe">{{ responsaveis(t) }}</p>
               <p class="detalhe espera">{{ quando(t) }}</p>
-              <p class="linha-status">
-                <span [class]="'etq ' + classe(t.status)">{{ t.status }}</span>
-                <span>{{ situacao(t) }}</span>
-              </p>
+              <p class="situacao">{{ situacao(t) }}</p>
               <button
                 type="button"
                 class="link-conversa"
@@ -73,33 +80,37 @@
               </button>
             </div>
 
-            <div class="acoes">
-              <button
-                type="button"
-                class="btn-acao"
-                [disabled]="baixandoId() === t.id"
-                (click)="baixar(t)"
-              >
-                {{ baixandoId() === t.id ? 'Baixando...' : 'Ler PDF' }}
-              </button>
+            <div class="lado">
+              <span [class]="'etq ' + classe(t.status)">{{ t.status }}</span>
 
-              @if (podeAvaliar(t)) {
-                <button type="button" class="btn-acao primario" (click)="abrirPainel(t, 'aprovar')">
-                  Aprovar
+              <div class="acoes">
+                <button
+                  type="button"
+                  class="btn-acao"
+                  [disabled]="baixandoId() === t.id"
+                  (click)="baixar(t)"
+                >
+                  {{ baixandoId() === t.id ? 'Baixando...' : 'Ler PDF' }}
                 </button>
-                <button type="button" class="btn-acao" (click)="abrirPainel(t, 'correcao')">
-                  Pedir correção
-                </button>
-                <button type="button" class="btn-acao perigo" (click)="abrirPainel(t, 'reprovar')">
-                  Reprovar
-                </button>
-              }
 
-              @if (podeCorrigir(t)) {
-                <a class="btn-acao primario" [routerLink]="base + '/corrigir/' + t.id">
-                  Corrigir e reenviar
-                </a>
-              }
+                @if (podeAvaliar(t)) {
+                  <button type="button" class="btn-acao primario" (click)="abrirPainel(t, 'aprovar')">
+                    Aprovar
+                  </button>
+                  <button type="button" class="btn-acao" (click)="abrirPainel(t, 'correcao')">
+                    Pedir correção
+                  </button>
+                  <button type="button" class="btn-acao perigo" (click)="abrirPainel(t, 'reprovar')">
+                    Reprovar
+                  </button>
+                }
+
+                @if (podeCorrigir(t)) {
+                  <a class="btn-acao primario" [routerLink]="base + '/corrigir/' + t.id">
+                    Corrigir e reenviar
+                  </a>
+                }
+              </div>
             </div>
           </div>
 
