@@ -31,6 +31,19 @@ export interface NovoAluno {
   turno: string;
 }
 
+/** Resposta do cadastro e do reenvio de convite. O link só chega para a coordenação. */
+export interface RespostaConviteProfessor {
+  professor: Professor;
+  convite: EstadoConvite;
+  linkConvite?: string;
+}
+
+export interface RespostaConviteAluno {
+  aluno: Aluno;
+  convite: EstadoConvite;
+  linkConvite?: string;
+}
+
 // ---------- Professores ----------
 
 @Injectable({ providedIn: 'root' })
@@ -43,7 +56,7 @@ export class ProfessoresApi {
 
   cadastrar(nome: string, email: string) {
     return firstValueFrom(
-      this.http.post<{ professor: Professor; convite: EstadoConvite }>(`${API_URL}/professores`, {
+      this.http.post<RespostaConviteProfessor>(`${API_URL}/professores`, {
         nome,
         email: email.trim().toLowerCase(),
       }),
@@ -52,7 +65,7 @@ export class ProfessoresApi {
 
   reenviarConvite(id: string) {
     return firstValueFrom(
-      this.http.post<{ professor: Professor; convite: EstadoConvite }>(
+      this.http.post<RespostaConviteProfessor>(
         `${API_URL}/professores/${id}/reenviar-convite`,
         {},
       ),
@@ -76,7 +89,7 @@ export class AlunosApi {
 
   cadastrar(dados: NovoAluno) {
     return firstValueFrom(
-      this.http.post<{ aluno: Aluno; convite: EstadoConvite }>(`${API_URL}/alunos`, {
+      this.http.post<RespostaConviteAluno>(`${API_URL}/alunos`, {
         ...dados,
         email: dados.email.trim().toLowerCase(),
       }),
@@ -85,10 +98,7 @@ export class AlunosApi {
 
   reenviarConvite(id: string) {
     return firstValueFrom(
-      this.http.post<{ aluno: Aluno; convite: EstadoConvite }>(
-        `${API_URL}/alunos/${id}/reenviar-convite`,
-        {},
-      ),
+      this.http.post<RespostaConviteAluno>(`${API_URL}/alunos/${id}/reenviar-convite`, {}),
     );
   }
 
