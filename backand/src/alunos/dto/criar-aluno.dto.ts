@@ -10,8 +10,9 @@ export class CriarAlunoDto {
   @MaxLength(80, { message: 'O nome pode ter no máximo 80 caracteres.' })
   nome: string;
 
+  // E-mail institucional: é o e-mail de acesso do aluno ao sistema.
   @Transform(emailMinusculo)
-  @IsEmail({}, { message: 'Digite um e-mail válido.' })
+  @IsEmail({}, { message: 'Digite um e-mail institucional válido.' })
   @MaxLength(120, { message: 'O e-mail pode ter no máximo 120 caracteres.' })
   email: string;
 
