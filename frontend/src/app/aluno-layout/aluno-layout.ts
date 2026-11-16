@@ -39,8 +39,8 @@ export class AlunoLayout {
     this.papel === 'aluno'
       ? [
           { rotulo: 'Meus trabalhos', rota: '/aluno', exato: true, contador: true },
-          { rotulo: 'Enviar trabalho', rota: '/aluno/enviar', exato: false, contador: false },
-          { rotulo: 'Consultar acervo', rota: '/aluno/acervo', exato: false, contador: false },
+          { rotulo: 'Enviar', rota: '/aluno/enviar', exato: false, contador: false },
+          { rotulo: 'Acervo', rota: '/aluno/acervo', exato: false, contador: false },
         ]
       : this.papel === 'professor'
         ? [
@@ -85,7 +85,7 @@ export class AlunoLayout {
         ).length,
       );
     } catch {
-      // Se falhar, o número só fica desatualizado.
+    
     }
   }
 }
