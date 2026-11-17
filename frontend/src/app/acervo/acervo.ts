@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AcervoApi, TrabalhoAcervo } from '../servicos/acervo-api';
 import { mensagemErro } from '../servicos/erros';
+import { Sessao } from '../servicos/sessao';
 
 @Component({
   selector: 'app-acervo',
@@ -12,7 +13,14 @@ import { mensagemErro } from '../servicos/erros';
 })
 export class Acervo implements OnInit {
   private api = inject(AcervoApi);
+  private sessao = inject(Sessao);
   private ehNavegador = isPlatformBrowser(inject(PLATFORM_ID));
+
+  /** Visitante vê "Consultar acervo"; aluno e professor, "Consultar trabalhos anteriores". */
+  readonly titulo =
+    this.sessao.usuario?.papel === 'aluno' || this.sessao.usuario?.papel === 'professor'
+      ? 'Consultar trabalhos anteriores'
+      : 'Consultar acervo';
 
   opcoes = signal<string[]>(['Todos']);
   cursoAtual = signal('Todos');
