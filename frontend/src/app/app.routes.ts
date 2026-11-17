@@ -17,6 +17,7 @@ import { AdminAcervo } from './ADMIN/admin-acervo/admin-acervo';
 import { AdminAtividades } from './ADMIN/admin-atividades/admin-atividades';
 import { AdminRelatorios } from './ADMIN/admin-relatorios/admin-relatorios';
 import { adminGuard, alunoGuard, professorGuard, visualizadorGuard } from './servicos/guardas';
+import { ProfessorTurmas } from './professor-turmas/professor-turmas';
 
 export const routes: Routes = [
   // A tela inicial foi removida: quem chega pela raiz cai no login
@@ -60,6 +61,7 @@ export const routes: Routes = [
       { path: 'enviar', component: EnviarTfc },
       { path: 'corrigir/:id', component: EnviarTfc },
       { path: 'acervo', component: Acervo },
+      { path: 'turmas', component: ProfessorTurmas },
     ],
   },
 

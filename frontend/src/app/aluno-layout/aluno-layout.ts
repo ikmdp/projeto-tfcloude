@@ -3,7 +3,6 @@ import { isPlatformBrowser } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
-import { Logo } from '../logo/logo';
 import { Auth } from '../servicos/auth';
 import { EnviosApi } from '../servicos/envios-api';
 import { Sessao } from '../servicos/sessao';
@@ -17,7 +16,7 @@ interface ItemMenu {
 
 @Component({
   selector: 'app-aluno-layout',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, Logo],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './aluno-layout.html',
   styleUrl: './aluno-layout.css',
 })
@@ -45,10 +44,11 @@ export class AlunoLayout {
       : this.papel === 'professor'
         ? [
             { rotulo: 'Trabalhos', rota: '/painel', exato: true, contador: true },
-            { rotulo: 'Enviar trabalho', rota: '/enviar', exato: false, contador: false },
-            { rotulo: 'Consultar acervo', rota: '/acervo', exato: false, contador: false },
+            { rotulo: 'Enviar', rota: '/enviar', exato: false, contador: false },
+            { rotulo: 'Acervo', rota: '/acervo', exato: false, contador: false },
+            { rotulo: 'Turmas', rota: '/turmas', exato: false, contador: false },
           ]
-        : [{ rotulo: 'Consultar acervo', rota: '/consulta', exato: true, contador: false }];
+        : [{ rotulo: 'Acervo', rota: '/consulta', exato: true, contador: false }];
 
   /** Professor: trabalhos para avaliar. Aluno: correções pedidas. */
   pendencias = signal(0);
@@ -85,7 +85,7 @@ export class AlunoLayout {
         ).length,
       );
     } catch {
-    
+      // Se falhar, o número só fica desatualizado.
     }
   }
 }

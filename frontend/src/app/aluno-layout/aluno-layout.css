@@ -6,7 +6,6 @@
   font-family: Inter, 'Segoe UI', system-ui, -apple-system, sans-serif;
 }
 
-/* Cabeçalho escuro */
 .topo { background: linear-gradient(90deg, #0f172a, #312e81 60%, #4338ca); color: #fff; }
 .topo-in {
   max-width: 1000px;
@@ -19,13 +18,17 @@
 }
 
 .marca { display: flex; gap: 12px; align-items: center; }
-.logo-box {
+.logo-icone {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
   background: #fff;
-  padding: 6px 12px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
+  color: #312e81;
+  display: grid;
+  place-items: center;
 }
+.logo-icone svg { width: 20px; height: 20px; }
+.linha { display: flex; gap: 8px; align-items: center; }
 .badge {
   font-size: 11px;
   background: rgba(255, 255, 255, 0.18);
@@ -60,31 +63,31 @@ small { display: block; font-size: 11px; opacity: 0.75; }
 }
 .user button:hover { background: rgba(255, 255, 255, 0.12); }
 
-/* Abas */
-.abas {
-  background: #fff;
+/* Abas alinhadas à esquerda com o conteúdo */
+.abas { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 10px 24px; }
+.abas-in {
+  max-width: 800px;
+  margin: 0 auto;
   display: flex;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px;
-  border-bottom: 1px solid #e2e8f0;
+  gap: 6px;
   flex-wrap: wrap;
 }
 .abas a {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 16px;
+  padding: 8px 14px;
   border-radius: 10px;
   color: #475569;
   text-decoration: none;
+  font-size: 14px;
   font-weight: 500;
   transition: background 0.15s;
 }
 .abas a:hover { background: #eef2ff; }
 .abas a.ativa { background: #4338ca; color: #fff; }
 
-.icone { width: 18px; height: 18px; flex-shrink: 0; }
+.icone { width: 16px; height: 16px; flex-shrink: 0; }
 
 .contador {
   margin-left: 2px;
@@ -99,8 +102,8 @@ small { display: block; font-size: 11px; opacity: 0.75; }
   text-align: center;
 }
 
-/* Conteúdo */
-.conteudo { max-width: 1000px; margin: 0 auto; padding: 32px 24px; }
+/* Conteúdo na mesma coluna das abas */
+.conteudo { max-width: 800px; margin: 0 auto; padding: 32px 24px; }
 
 @media (max-width: 640px) {
   .topo-in { flex-direction: column; align-items: flex-start; }
