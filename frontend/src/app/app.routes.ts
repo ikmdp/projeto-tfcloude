@@ -1,25 +1,33 @@
 import { Routes } from '@angular/router';
+
+// Acesso
 import { Login } from './login/login';
 import { Cadastro } from './cadastro/cadastro';
 import { EsqueciSenha } from './esqueci-senha/esqueci-senha';
 import { RedefinirSenha } from './redefinir-senha/redefinir-senha';
+
+// Aluno, professor e visitante (mesmo layout)
 import { AlunoLayout } from './aluno-layout/aluno-layout';
 import { Trabalhos } from './trabalhos/trabalhos';
 import { EnviarTfc } from './enviar-tfc/enviar-tfc';
 import { Acervo } from './acervo/acervo';
-import { Avaliacao } from './avaliacao/avaliacao';
+import { Turmas } from './turmas/turmas';
+
+// Coordenação
 import { AdminLayout } from './ADMIN/admin-layout/admin-layout';
 import { AdminPainel } from './ADMIN/admin-painel/admin-painel';
+import { Avaliacao } from './avaliacao/avaliacao';
+import { AdminAcervo } from './ADMIN/admin-acervo/admin-acervo';
 import { AdminAlunos } from './admin-alunos/admin-alunos';
 import { AdminProfessores } from './ADMIN/admin-professores/admin-professores';
 import { AdminCadastros } from './ADMIN/admin-cadastros/admin-cadastros';
-import { AdminAcervo } from './ADMIN/admin-acervo/admin-acervo';
-import { AdminAtividades } from './ADMIN/admin-atividades/admin-atividades';
 import { AdminRelatorios } from './ADMIN/admin-relatorios/admin-relatorios';
+import { AdminAtividades } from './ADMIN/admin-atividades/admin-atividades';
+
 import { adminGuard, alunoGuard, professorGuard, visualizadorGuard } from './servicos/guardas';
-import { ProfessorTurmas } from './professor-turmas/professor-turmas';
 
 export const routes: Routes = [
+  // ---------- Acesso ----------
   // A tela inicial foi removida: quem chega pela raiz cai no login
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: Login },
@@ -30,7 +38,8 @@ export const routes: Routes = [
   // Link do convite enviado pela coordenação (primeiro acesso de alunos e professores)
   { path: 'ativar-conta', component: RedefinirSenha, data: { ativacao: true } },
 
-  // Visualizador: qualquer pessoa com conta aberta, só consulta o acervo
+  // ---------- Visitante ----------
+  // Qualquer pessoa com conta aberta, só consulta o acervo
   {
     path: 'consulta',
     component: AlunoLayout,
@@ -38,7 +47,7 @@ export const routes: Routes = [
     children: [{ path: '', component: Acervo }],
   },
 
-  // Aluno (cadastrado pela coordenação)
+  // ---------- Aluno (cadastrado pela coordenação) ----------
   {
     path: 'aluno',
     component: AlunoLayout,
@@ -51,7 +60,7 @@ export const routes: Routes = [
     ],
   },
 
-  // Professor (cadastrado pela coordenação)
+  // ---------- Professor (cadastrado pela coordenação) ----------
   {
     path: '',
     component: AlunoLayout,
@@ -61,11 +70,11 @@ export const routes: Routes = [
       { path: 'enviar', component: EnviarTfc },
       { path: 'corrigir/:id', component: EnviarTfc },
       { path: 'acervo', component: Acervo },
-      { path: 'turmas', component: ProfessorTurmas },
+      { path: 'turmas', component: Turmas },
     ],
   },
 
-  // Coordenação (admin)
+  // ---------- Coordenação (admin) ----------
   {
     path: 'admin',
     component: AdminLayout,

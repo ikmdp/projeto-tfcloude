@@ -1,51 +1,149 @@
 <div class="app">
-  <aside class="lateral">
-    <div class="topo">
-      <app-logo [tamanho]="48" />
-    </div>
+  <!-- Barra superior azul-índigo escura -->
+  <header class="topbar">
+    <div class="topbar-interna">
+      <a class="marca" routerLink="/admin">
+        <div class="logo-caixa" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+          </svg>
+        </div>
+        <div class="marca-textos">
+          <div class="marca-linha">
+            <span class="marca-nome">tfcloud</span>
+            <span class="selo-cargo">Coordenação</span>
+          </div>
+          <span class="marca-sub">Escola Técnica</span>
+        </div>
+      </a>
 
-    <nav class="menu" aria-label="Menu da coordenação">
+      <div class="perfil-area">
+        <div class="perfil-info">
+          <span class="perfil-nome">{{ nomeUsuario() }}</span>
+          <span class="perfil-status"><span class="ponto-online" aria-hidden="true"></span> Em sessão</span>
+        </div>
+        <div class="avatar" aria-hidden="true">{{ inicialUsuario() }}</div>
+        <button type="button" class="btn-sair" (click)="sair()">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          Finalizar sessão
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navegação horizontal em pílulas -->
+  <nav class="navbar" aria-label="Menu da coordenação">
+    <div class="navbar-interna">
       <a
-        class="item"
+        class="nav-tab"
         routerLink="/admin"
         routerLinkActive="ativo"
         [routerLinkActiveOptions]="{ exact: true }"
         ariaCurrentWhenActive="page"
-      >Visão geral</a>
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="14" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+        </svg>
+        Visão geral
+      </a>
 
-      <a class="item" routerLink="/admin/avaliacao" routerLinkActive="ativo" ariaCurrentWhenActive="page">
+      <a
+        class="nav-tab"
+        routerLink="/admin/avaliacao"
+        routerLinkActive="ativo"
+        ariaCurrentWhenActive="page"
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="9 11 12 14 22 4" />
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+        </svg>
         Fila de avaliação
         @if (naFila() > 0) {
           <span class="contador" [attr.aria-label]="naFila() + ' aguardando publicação'">{{ naFila() }}</span>
         }
       </a>
 
-      <div class="grupo" role="group" aria-labelledby="grupo-acervo">
-        <p class="titulo-grupo" id="grupo-acervo">Acervo</p>
-        <a class="item" routerLink="/admin/acervo" routerLinkActive="ativo" ariaCurrentWhenActive="page">Consultar acervo</a>
-        <a class="item" routerLink="/admin/gerenciar" routerLinkActive="ativo" ariaCurrentWhenActive="page">Gerenciar acervo</a>
-      </div>
+      <a
+        class="nav-tab"
+        routerLink="/admin/gerenciar"
+        [class.ativo]="emAcervo()"
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+        </svg>
+        Acervo
+      </a>
 
-      <div class="grupo" role="group" aria-labelledby="grupo-cadastros">
-        <p class="titulo-grupo" id="grupo-cadastros">Cadastros</p>
-        <a class="item" routerLink="/admin/alunos" routerLinkActive="ativo" ariaCurrentWhenActive="page">Alunos</a>
-        <a class="item" routerLink="/admin/professores" routerLinkActive="ativo" ariaCurrentWhenActive="page">Professores</a>
-        <a class="item" routerLink="/admin/cadastros" routerLinkActive="ativo" ariaCurrentWhenActive="page">Cursos</a>
-      </div>
+      <a
+        class="nav-tab"
+        routerLink="/admin/alunos"
+        [class.ativo]="emCadastros()"
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+        Cadastros
+      </a>
 
-      <div class="grupo" role="group" aria-labelledby="grupo-acompanhamento">
-        <p class="titulo-grupo" id="grupo-acompanhamento">Acompanhamento</p>
-        <a class="item" routerLink="/admin/relatorios" routerLinkActive="ativo" ariaCurrentWhenActive="page">Relatórios</a>
-        <a class="item" routerLink="/admin/atividades" routerLinkActive="ativo" ariaCurrentWhenActive="page">Registro de atividades</a>
-      </div>
-    </nav>
+      <a
+        class="nav-tab"
+        routerLink="/admin/relatorios"
+        routerLinkActive="ativo"
+        ariaCurrentWhenActive="page"
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="18" y1="20" x2="18" y2="10" />
+          <line x1="12" y1="20" x2="12" y2="4" />
+          <line x1="6" y1="20" x2="6" y2="14" />
+        </svg>
+        Relatórios
+      </a>
 
-    <div class="rodape">
-      <span class="selo">Coordenação</span>
-      <button type="button" class="acao sair" (click)="sair()">Sair</button>
+      <a
+        class="nav-tab"
+        routerLink="/admin/atividades"
+        routerLinkActive="ativo"
+        ariaCurrentWhenActive="page"
+      >
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
+        </svg>
+        Atividades
+      </a>
     </div>
-  </aside>
 
+    <!-- Sub-abas contextuais (aparecem apenas dentro de Acervo ou Cadastros) -->
+    @if (emAcervo()) {
+      <div class="subbar">
+        <div class="subbar-interna">
+          <a class="sub-tab" routerLink="/admin/gerenciar" routerLinkActive="ativo">Gerenciar acervo</a>
+          <a class="sub-tab" routerLink="/admin/acervo" routerLinkActive="ativo">Consultar acervo</a>
+        </div>
+      </div>
+    } @else if (emCadastros()) {
+      <div class="subbar">
+        <div class="subbar-interna">
+          <a class="sub-tab" routerLink="/admin/alunos" routerLinkActive="ativo">Alunos</a>
+          <a class="sub-tab" routerLink="/admin/professores" routerLinkActive="ativo">Professores</a>
+          <a class="sub-tab" routerLink="/admin/cadastros" routerLinkActive="ativo">Cursos</a>
+        </div>
+      </div>
+    }
+  </nav>
+
+  <!-- Conteúdo principal centralizado -->
   <main class="conteudo">
     <router-outlet />
   </main>

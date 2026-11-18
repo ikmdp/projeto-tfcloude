@@ -1,67 +1,208 @@
-<header class="topo">
-  <div class="topo-in">
-    <div class="marca">
-      <span class="logo-icone">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
-        </svg>
-      </span>
-      <div>
-        <div class="linha">
-          <strong>tfcloud</strong>
-          <span class="badge">{{ rotulo }}</span>
+<div class="fixo">
+  <header class="topo">
+    <div class="topo-interno">
+      <div class="marca">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8.5a4.75 4.75 0 0 1 .5 9.5H7z" />
+          </svg>
+        </span>
+        <div class="marca-texto">
+          <p class="marca-linha">
+            <strong>tfcloud</strong>
+            <span class="selo">{{ rotuloPapel }}</span>
+          </p>
+          <small>Escola Técnica</small>
         </div>
-        <small>Escola Técnica</small>
+      </div>
+
+      <div class="usuario">
+        <!-- Botão do perfil (abre "Personalizar perfil") -->
+        <button
+          type="button"
+          class="btn-perfil"
+          (click)="abrirPerfil()"
+          title="Personalizar perfil e ver dados cadastrados"
+          aria-label="Personalizar perfil"
+        >
+          <div class="usuario-texto">
+            <strong>{{ nome }}</strong>
+            <small><span class="ponto"></span>Em sessão</small>
+          </div>
+          <span class="avatar" aria-hidden="true">
+            @if (fotoPerfil()) {
+              <img [src]="fotoPerfil()" [alt]="nomeCompleto" />
+            } @else {
+              {{ inicial }}
+            }
+          </span>
+        </button>
+
+        <button type="button" class="btn-sair" (click)="sair()">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span>Finalizar sessão</span>
+        </button>
       </div>
     </div>
+  </header>
 
-    <div class="user">
-      <div class="user-txt">
-        <strong>{{ nome }}</strong>
-        <small class="online">● Em sessão</small>
-      </div>
-      <span class="avatar">{{ nome.charAt(0).toUpperCase() }}</span>
-      <button type="button" (click)="sair()">Finalizar sessão</button>
-    </div>
-  </div>
-</header>
-
-<nav class="abas">
-  <div class="abas-in">
-    @for (item of itens; track item.rota) {
-      <a
-        [routerLink]="item.rota"
-        routerLinkActive="ativa"
-        [routerLinkActiveOptions]="{ exact: item.exato }"
-      >
-        <svg class="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          @if (item.contador) {
-            <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
-          } @else if (item.rota.endsWith('enviar')) {
-            <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242" />
-            <path d="M12 12v9" />
-            <path d="m16 16-4-4-4 4" />
-          } @else if (item.rota.endsWith('turmas')) {
-            <circle cx="9" cy="7" r="4" />
-            <path d="M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2" />
-            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-            <path d="M21 21v-2a4 4 0 0 0-3-3.85" />
-          } @else {
-            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+  <nav class="faixa" aria-label="Navegação principal">
+    <div class="faixa-interno">
+      @for (item of itens; track item.rota) {
+        <a
+          class="item"
+          [routerLink]="item.rota"
+          routerLinkActive="ativo"
+          [routerLinkActiveOptions]="{ exact: item.exato }"
+        >
+          @switch (item.icone) {
+            @case ('pasta') {
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z" />
+              </svg>
+            }
+            @case ('enviar') {
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 18a4 4 0 0 1-.6-7.96A5.5 5.5 0 0 1 17 8.5a4.75 4.75 0 0 1 .5 9.5" />
+                <path d="M12 12v8M9 15l3-3 3 3" />
+              </svg>
+            }
+            @case ('livro') {
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z" />
+                <path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z" />
+              </svg>
+            }
+            @case ('turmas') {
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="8" r="3.5" />
+                <path d="M5 20a7 7 0 0 1 14 0" />
+              </svg>
+            }
           }
-        </svg>
-        {{ item.rotulo }}
-        @if (item.contador && pendencias() > 0) {
-          <span class="contador">{{ pendencias() }}</span>
-        }
-      </a>
-    }
-  </div>
-</nav>
+          <span>{{ item.rotulo }}</span>
+        </a>
+      }
+    </div>
+  </nav>
+</div>
 
 <main class="conteudo">
   <router-outlet />
 </main>
+
+<!-- Modal: Personalizar Perfil -->
+@if (perfilAberto()) {
+  <div class="modal-fundo" (click)="fecharPerfil()">
+    <div
+      class="modal-perfil"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-perfil"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="modal-topo">
+        <div>
+          <p class="secao">CONTA</p>
+          <h2 id="titulo-perfil">Personalizar perfil</h2>
+        </div>
+        <button type="button" class="btn-fechar" (click)="fecharPerfil()" aria-label="Fechar">
+          ✕
+        </button>
+      </div>
+
+      <!-- Seção da Foto -->
+      <div class="perfil-foto-bloco">
+        <div class="avatar-grande">
+          @if (fotoPerfil()) {
+            <img [src]="fotoPerfil()" [alt]="nomeCompleto" />
+          } @else {
+            <span>{{ inicial }}</span>
+          }
+        </div>
+
+        <div class="perfil-foto-acoes">
+          <label class="btn-upload">
+            <input
+              type="file"
+              accept="image/png, image/jpeg, image/webp"
+              (change)="aoSelecionarFoto($event)"
+              hidden
+            />
+            Alterar foto de perfil
+          </label>
+
+          @if (fotoPerfil()) {
+            <button type="button" class="btn-remover-foto" (click)="removerFoto()">
+              Remover foto
+            </button>
+          }
+          <small class="dica-foto">JPG, PNG ou WebP • Máx. 2 MB</small>
+        </div>
+      </div>
+
+      @if (avisoFoto()) {
+        <p class="msg-sucesso" role="status">{{ avisoFoto() }}</p>
+      }
+
+      <!-- Informações Pessoais (Bloqueadas para edição) -->
+      <div class="perfil-dados">
+        <div class="campo-perfil">
+          <label for="perfil-nome">Nome cadastrado</label>
+          <div class="input-bloqueado-wrap">
+            <input
+              id="perfil-nome"
+              type="text"
+              [value]="nomeCompleto"
+              readonly
+              (click)="aoTentarAlterarDado('nome')"
+              (keydown)="aoTentarAlterarDado('nome', $event)"
+              (input)="aoTentarAlterarDado('nome', $event)"
+            />
+            <span class="cadeado" aria-hidden="true" title="Dado gerenciado pela coordenação">🔒</span>
+          </div>
+        </div>
+
+        <div class="campo-perfil">
+          <label for="perfil-email">E-mail cadastrado</label>
+          <div class="input-bloqueado-wrap">
+            <input
+              id="perfil-email"
+              type="email"
+              [value]="emailCadastrado"
+              readonly
+              (click)="aoTentarAlterarDado('email')"
+              (keydown)="aoTentarAlterarDado('email', $event)"
+              (input)="aoTentarAlterarDado('email', $event)"
+            />
+            <span class="cadeado" aria-hidden="true" title="Dado gerenciado pela coordenação">🔒</span>
+          </div>
+        </div>
+
+        @if (usuario?.curso || usuario?.turma) {
+          <div class="campo-perfil">
+            <label>Vínculo acadêmico</label>
+            <p class="vinculo-texto">
+              {{ usuario?.curso }} {{ usuario?.turma ? '• Turma ' + usuario?.turma : '' }}
+              {{ usuario?.turno ? '• ' + usuario?.turno : '' }}
+            </p>
+          </div>
+        }
+      </div>
+
+      @if (erroCampoBloqueado()) {
+        <div class="msg-erro-coordenacao" role="alert">
+          <strong>Alteração não permitida:</strong> {{ erroCampoBloqueado() }}
+        </div>
+      }
+
+      <div class="modal-rodape">
+        <button type="button" class="btn-concluir" (click)="fecharPerfil()">Concluir</button>
+      </div>
+    </div>
+  </div>
+}

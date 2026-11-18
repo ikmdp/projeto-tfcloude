@@ -1,25 +1,28 @@
 :host {
   display: block;
-  max-width: 880px;
+  width: 100%;
+  max-width: 1120px;
 }
 
 .secao {
   margin: 0 0 6px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--marinho);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--indigo-secao);
 }
 
 h1 {
   margin: 0 0 8px;
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 700;
+  color: var(--titulo-prototipo);
 }
 
 .subtitulo {
   margin: 0 0 24px;
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1.6;
   color: var(--texto-suave);
 }
@@ -34,12 +37,12 @@ h1 {
 }
 
 .aviso {
-  margin: 0 0 16px;
-  padding: 10px 14px;
-  border-radius: 8px;
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-radius: 10px;
   background: var(--verde-fundo);
   color: var(--verde-texto);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -48,24 +51,53 @@ h1 {
   color: var(--ambar-texto);
 }
 
+.link-convite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
+  padding: 18px;
+  border: 1px solid var(--borda);
+  border-radius: 12px;
+  background: var(--superficie);
+}
+
+.link-convite p {
+  width: 100%;
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--texto-forte);
+}
+
+.link-convite input {
+  flex: 1;
+  min-width: 240px;
+  font-family: monospace;
+  font-size: 13px;
+}
+
 .cartao {
-  margin-bottom: 16px;
-  padding: 20px;
-  border-radius: 10px;
+  margin-bottom: 20px;
+  padding: 24px;
+  border: 1px solid var(--borda-suave);
+  border-radius: 12px;
   background: var(--superficie);
 }
 
 h2 {
   margin: 0 0 16px;
-  font-size: 13px;
+  font-size: 17px;
   font-weight: 700;
+  color: var(--texto-forte);
 }
 
 /* ---------- Formulário ---------- */
 .formulario {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
   align-items: end;
 }
 
@@ -76,22 +108,21 @@ h2 {
 label {
   display: block;
   margin-bottom: 6px;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 600;
+  color: var(--texto-forte);
 }
 
 input,
 select {
   width: 100%;
-  height: 40px;
-  padding: 0 12px;
-  box-sizing: border-box;
+  height: 42px;
+  padding: 0 14px;
   border: 1px solid var(--borda-suave);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--campo);
   color: var(--texto-forte);
-  font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 input::placeholder {
@@ -122,23 +153,23 @@ select:focus {
 
 .seta {
   position: absolute;
-  top: 12px;
+  top: 13px;
   right: 12px;
   color: var(--texto-suave);
   pointer-events: none;
 }
 
 .btn-add {
-  height: 40px;
-  padding: 0 18px;
+  height: 42px;
+  padding: 0 20px;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--marinho);
   color: var(--sobre-marinho);
-  font-family: inherit;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
+  transition: background 0.15s;
 }
 
 .btn-add:hover:not(:disabled) {
@@ -151,19 +182,20 @@ select:focus {
 }
 
 .erro {
-  margin: 10px 0 0;
-  font-size: 11px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--vermelho-texto);
 }
 
 /* ---------- Lista ---------- */
 .busca {
-  margin-bottom: 8px;
+  margin-bottom: 12px;
 }
 
 .vazio {
-  margin: 12px 0 0;
-  font-size: 11px;
+  margin: 16px 0 4px;
+  font-size: 14px;
   color: var(--texto-suave);
 }
 
@@ -174,7 +206,7 @@ select:focus {
 }
 
 .item {
-  padding: 14px 0;
+  padding: 16px 0;
 }
 
 .item + .item {
@@ -185,7 +217,7 @@ select:focus {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
 }
 
 .info {
@@ -193,14 +225,16 @@ select:focus {
 }
 
 .nome {
-  margin: 0 0 3px;
-  font-size: 12px;
+  margin: 0 0 4px;
+  font-size: 15px;
   font-weight: 600;
+  color: var(--texto-forte);
 }
 
 .uso {
   margin: 0;
-  font-size: 10px;
+  font-size: 13px;
+  line-height: 1.45;
   color: var(--texto-suave);
   overflow-wrap: anywhere;
 }
@@ -215,19 +249,20 @@ select:focus {
 }
 
 .btn-sec {
-  padding: 6px 12px;
+  padding: 7px 14px;
   border: 1px solid var(--borda);
-  border-radius: 6px;
-  background: transparent;
+  border-radius: 8px;
+  background: var(--superficie);
   color: var(--texto);
-  font-family: inherit;
-  font-size: 10px;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .btn-sec:hover:not(:disabled) {
   color: var(--texto-forte);
   border-color: var(--borda-forte);
+  background: var(--poco);
 }
 
 .btn-sec:disabled {
@@ -236,13 +271,13 @@ select:focus {
 }
 
 .btn-remover {
-  padding: 6px 12px;
+  padding: 7px 14px;
   border: 1px solid var(--vermelho-borda);
-  border-radius: 6px;
+  border-radius: 8px;
   background: transparent;
   color: var(--vermelho-texto);
-  font-family: inherit;
-  font-size: 10px;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -251,15 +286,16 @@ select:focus {
 }
 
 .confirmacao {
-  margin-top: 12px;
-  padding: 14px;
-  border-radius: 8px;
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid var(--borda-suave);
+  border-radius: 10px;
   background: var(--poco);
 }
 
 .confirmacao p {
   margin: 0 0 12px;
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--texto);
 }
@@ -272,11 +308,10 @@ select:focus {
 .btn-confirmar {
   padding: 8px 16px;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   background: var(--vermelho);
   color: var(--sobre-marinho);
-  font-family: inherit;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -288,11 +323,10 @@ select:focus {
 .btn-cancelar {
   padding: 8px 16px;
   border: 1px solid var(--borda);
-  border-radius: 6px;
-  background: transparent;
+  border-radius: 8px;
+  background: var(--superficie);
   color: var(--texto);
-  font-family: inherit;
-  font-size: 11px;
+  font-size: 13px;
   cursor: pointer;
 }
 
@@ -310,7 +344,7 @@ select:focus {
   outline-offset: 2px;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 820px) {
   .formulario {
     grid-template-columns: 1fr 1fr;
   }
@@ -330,7 +364,3 @@ select:focus {
     justify-content: flex-start;
   }
 }
-
-.link-convite { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
-.link-convite p { width: 100%; margin: 0; font-size: 13px; }
-.link-convite input { flex: 1; min-width: 220px; }

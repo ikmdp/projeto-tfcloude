@@ -1,18 +1,34 @@
-import { Component, PLATFORM_ID, inject, signal } from '@angular/core';
+import { Component, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { filter } from 'rxjs';
-import { Auth } from '../servicos/auth';
-import { EnviosApi } from '../servicos/envios-api';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Sessao } from '../servicos/sessao';
+
+type Icone = 'pasta' | 'enviar' | 'livro' | 'turmas';
 
 interface ItemMenu {
   rotulo: string;
   rota: string;
+  icone: Icone;
+  /** Só fica ativo na rota exata (necessário quando a rota é um prefixo de outra). */
   exato: boolean;
-  contador: boolean;
 }
+
+const MENU_PROFESSOR: ItemMenu[] = [
+  { rotulo: 'Trabalhos', rota: '/painel', icone: 'pasta', exato: false },
+  { rotulo: 'Enviar', rota: '/enviar', icone: 'enviar', exato: false },
+  { rotulo: 'Acervo', rota: '/acervo', icone: 'livro', exato: false },
+  { rotulo: 'Turmas', rota: '/turmas', icone: 'turmas', exato: false },
+];
+
+const MENU_ALUNO: ItemMenu[] = [
+  { rotulo: 'Meus trabalhos', rota: '/aluno', icone: 'pasta', exato: true },
+  { rotulo: 'Enviar', rota: '/aluno/enviar', icone: 'enviar', exato: false },
+  { rotulo: 'Acervo', rota: '/aluno/acervo', icone: 'livro', exato: false },
+];
+
+const MENU_VISITANTE: ItemMenu[] = [
+  { rotulo: 'Acervo', rota: '/consulta', icone: 'livro', exato: false },
+];
 
 @Component({
   selector: 'app-aluno-layout',
@@ -20,72 +36,121 @@ interface ItemMenu {
   templateUrl: './aluno-layout.html',
   styleUrl: './aluno-layout.css',
 })
-export class AlunoLayout {
-  private router = inject(Router);
-  private auth = inject(Auth);
+export class AlunoLayout implements OnInit {
   private sessao = inject(Sessao);
-  private api = inject(EnviosApi);
+  private router = inject(Router);
   private ehNavegador = isPlatformBrowser(inject(PLATFORM_ID));
 
   readonly usuario = this.sessao.usuario;
-  readonly papel = this.usuario?.papel ?? 'visualizador';
-  readonly nome = this.usuario?.nome ?? '';
+  readonly papel = this.usuario?.papel;
+  readonly nome = String(this.sessao.primeiroNome ?? '');
+  readonly nomeCompleto = this.usuario?.nome ?? '';
+  readonly emailCadastrado = this.usuario?.email ?? '';
+  readonly inicial = (this.nome.trim().charAt(0) || '?').toUpperCase();
 
-  readonly rotulo =
+  readonly rotuloPapel =
     this.papel === 'professor' ? 'Professor' : this.papel === 'aluno' ? 'Aluno' : 'Visitante';
 
   readonly itens: ItemMenu[] =
-    this.papel === 'aluno'
-      ? [
-          { rotulo: 'Meus trabalhos', rota: '/aluno', exato: true, contador: true },
-          { rotulo: 'Enviar', rota: '/aluno/enviar', exato: false, contador: false },
-          { rotulo: 'Acervo', rota: '/aluno/acervo', exato: false, contador: false },
-        ]
-      : this.papel === 'professor'
-        ? [
-            { rotulo: 'Trabalhos', rota: '/painel', exato: true, contador: true },
-            { rotulo: 'Enviar', rota: '/enviar', exato: false, contador: false },
-            { rotulo: 'Acervo', rota: '/acervo', exato: false, contador: false },
-            { rotulo: 'Turmas', rota: '/turmas', exato: false, contador: false },
-          ]
-        : [{ rotulo: 'Acervo', rota: '/consulta', exato: true, contador: false }];
+    this.papel === 'professor' ? MENU_PROFESSOR : this.papel === 'aluno' ? MENU_ALUNO : MENU_VISITANTE;
 
-  /** Professor: trabalhos para avaliar. Aluno: correções pedidas. */
-  pendencias = signal(0);
+  // Estado do modal "Personalizar Perfil"
+  perfilAberto = signal(false);
+  fotoPerfil = signal<string | null>(null);
+  erroCampoBloqueado = signal('');
+  avisoFoto = signal('');
 
-  constructor() {
-    if (!this.ehNavegador || (this.papel !== 'aluno' && this.papel !== 'professor')) return;
+  private get chaveFoto(): string {
+    return `tfcloud_foto_${this.usuario?.id ?? 'anonimo'}`;
+  }
 
-    void this.atualizar();
+  ngOnInit() {
+    if (!this.ehNavegador) return;
+    try {
+      const salva = localStorage.getItem(this.chaveFoto);
+      if (salva) this.fotoPerfil.set(salva);
+    } catch {
+      // Ignora caso o armazenamento local esteja indisponível.
+    }
+  }
 
-    // A cada troca de tela, confere de novo o que espera uma ação
-    this.router.events
-      .pipe(
-        filter((evento) => evento instanceof NavigationEnd),
-        takeUntilDestroyed(),
-      )
-      .subscribe(() => void this.atualizar());
+  abrirPerfil() {
+    this.erroCampoBloqueado.set('');
+    this.avisoFoto.set('');
+    this.perfilAberto.set(true);
+  }
+
+  fecharPerfil() {
+    this.perfilAberto.set(false);
+    this.erroCampoBloqueado.set('');
+    this.avisoFoto.set('');
+  }
+
+  aoTentarAlterarDado(campo: 'nome' | 'email', evento?: Event) {
+    if (evento) {
+      evento.preventDefault();
+      const alvo = evento.target as HTMLInputElement | null;
+      if (alvo) {
+        alvo.value = campo === 'nome' ? this.nomeCompleto : this.emailCadastrado;
+      }
+    }
+    const rotulo = campo === 'nome' ? 'o nome cadastrado' : 'o e-mail cadastrado';
+    this.erroCampoBloqueado.set(
+      `Não é possível alterar ${rotulo} por aqui, pois esses dados estão vinculados ao painel administrativo. Solicite a alteração diretamente à coordenação.`,
+    );
+  }
+
+  aoSelecionarFoto(evento: Event) {
+    const input = evento.target as HTMLInputElement;
+    const arquivo = input.files?.[0];
+    if (!arquivo) return;
+
+    this.avisoFoto.set('');
+    this.erroCampoBloqueado.set('');
+
+    if (!arquivo.type.startsWith('image/')) {
+      this.erroCampoBloqueado.set('Selecione um arquivo de imagem válido (JPG, PNG ou WebP).');
+      input.value = '';
+      return;
+    }
+
+    if (arquivo.size > 2 * 1024 * 1024) {
+      this.erroCampoBloqueado.set('A imagem deve ter no máximo 2 MB.');
+      input.value = '';
+      return;
+    }
+
+    const leitor = new FileReader();
+    leitor.onload = () => {
+      const base64 = String(leitor.result ?? '');
+      this.fotoPerfil.set(base64);
+      this.avisoFoto.set('Foto de perfil atualizada com sucesso.');
+      if (this.ehNavegador) {
+        try {
+          localStorage.setItem(this.chaveFoto, base64);
+        } catch {
+          // Ignora se exceder cota do navegador.
+        }
+      }
+    };
+    leitor.readAsDataURL(arquivo);
+    input.value = '';
+  }
+
+  removerFoto() {
+    this.fotoPerfil.set(null);
+    this.avisoFoto.set('Foto removida. Voltando para a inicial do seu nome.');
+    if (this.ehNavegador) {
+      try {
+        localStorage.removeItem(this.chaveFoto);
+      } catch {
+        // Ignora.
+      }
+    }
   }
 
   sair() {
-    this.auth.sair();
-    void this.router.navigate(['/login']);
-  }
-
-  private async atualizar() {
-    try {
-      const lista = await this.api.meus();
-      const eu = this.usuario?.id;
-
-      this.pendencias.set(
-        lista.filter((t) =>
-          this.papel === 'professor'
-            ? t.status === 'Com o professor' && t.orientadorId === eu
-            : t.status === 'Correção solicitada',
-        ).length,
-      );
-    } catch {
-      // Se falhar, o número só fica desatualizado.
-    }
+    this.sessao.sair();
+    void this.router.navigateByUrl('/login');
   }
 }

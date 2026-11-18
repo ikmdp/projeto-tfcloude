@@ -1,4 +1,5 @@
-/* Tela de trabalhos (professor e aluno). Usa só as cores definidas em styles.css. */
+/* Tela de trabalhos (professor e aluno), no estilo do protótipo novo.
+   Usa as variáveis de styles.css; as de reserva valem até o tema novo ser aplicado. */
 
 :host {
   display: block;
@@ -17,31 +18,32 @@
   margin: 0 0 4px;
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--marinho);
 }
 
 h1 {
   margin: 0 0 6px;
-  font-size: 26px;
+  font-size: 32px;
+  font-weight: 800;
   color: var(--texto-forte);
 }
 
 .subtitulo {
-  margin: 0 0 20px;
+  margin: 0 0 24px;
   max-width: 720px;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--texto-suave);
 }
 
 .btn-principal {
   flex-shrink: 0;
-  padding: 10px 16px;
-  border-radius: 8px;
+  padding: 11px 18px;
+  border-radius: 10px;
   background: var(--marinho);
   color: var(--sobre-marinho);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   text-decoration: none;
 }
@@ -56,66 +58,90 @@ a.btn-acao:focus-visible {
   outline-offset: 2px;
 }
 
-/* ---------- Aviso ---------- */
 .aviso {
   margin: 0 0 16px;
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--verde-fundo);
   color: var(--verde-texto);
   font-size: 13px;
 }
 
-/* ---------- Resumo ---------- */
+/* ---------- Resumo com borda lateral colorida ---------- */
 .resumo {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 12px;
-  margin-bottom: 20px;
-  max-width: 900px;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
 }
 
 .resumo-item {
-  padding: 14px 16px;
+  padding: 18px 20px;
   border: 1px solid var(--borda-suave);
-  border-top: 3px solid var(--marinho);
-  border-radius: 12px;
+  border-left: 4px solid var(--cor, var(--marinho));
+  border-radius: 16px;
   background: var(--superficie);
+  box-shadow: 0 1px 2px rgba(20, 24, 40, 0.04);
 }
 
 .numero {
   margin: 0;
-  font-size: 28px;
-  font-weight: 700;
+  font-size: 30px;
+  font-weight: 800;
   line-height: 1.1;
-  color: var(--marinho);
+  color: var(--texto-forte);
 }
 
 .resumo-rotulo {
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--texto-suave);
 }
 
-/* ---------- Abas ---------- */
+.resumo-item[data-aba='avaliar'],
+.aba[data-aba='avaliar'] {
+  --cor: var(--acento-azul, #3b4fd6);
+}
+
+.resumo-item[data-aba='correcao'],
+.aba[data-aba='correcao'] {
+  --cor: var(--acento-ambar, #c98a00);
+}
+
+.resumo-item[data-aba='andamento'],
+.aba[data-aba='andamento'] {
+  --cor: var(--acento-violeta, #7c5ad6);
+}
+
+.resumo-item[data-aba='concluidos'],
+.aba[data-aba='concluidos'] {
+  --cor: var(--acento-verde, #2a9460);
+}
+
+.aba[data-aba='todos'] {
+  --cor: var(--texto-suave);
+}
+
+/* ---------- Abas em pílula ---------- */
 .abas {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .aba {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 8px 14px;
+  padding: 8px 16px;
   border: 1px solid var(--borda);
   border-radius: 999px;
   background: var(--superficie);
-  color: var(--texto);
+  color: var(--texto-forte);
   font: inherit;
   font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -124,10 +150,9 @@ a.btn-acao:focus-visible {
 }
 
 .aba.ativa {
-  border-color: var(--marinho);
-  background: var(--marinho);
-  color: var(--sobre-marinho);
-  font-weight: 600;
+  border-color: var(--escuro, #12131c);
+  background: var(--escuro, #12131c);
+  color: #ffffff;
 }
 
 .aba:focus-visible {
@@ -137,31 +162,31 @@ a.btn-acao:focus-visible {
 
 .contador {
   min-width: 20px;
-  padding: 1px 6px;
+  padding: 1px 7px;
   border-radius: 999px;
-  background: var(--marinho-fundo);
-  color: var(--marinho);
+  background: color-mix(in srgb, var(--cor, var(--marinho)) 16%, white);
+  color: var(--cor, var(--marinho));
   font-size: 11px;
   font-weight: 700;
   text-align: center;
 }
 
 .aba.ativa .contador {
-  background: rgba(255, 255, 255, 0.22);
-  color: var(--sobre-marinho);
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
 }
 
-/* ---------- Cartão e lista ---------- */
+/* ---------- Cartão e lista (uma lista só, com divisórias) ---------- */
 .cartao {
-  max-width: 960px;
-  padding: 4px 20px;
+  padding: 4px 24px;
   border: 1px solid var(--borda-suave);
-  border-radius: 14px;
+  border-radius: 18px;
   background: var(--superficie);
+  box-shadow: 0 1px 2px rgba(20, 24, 40, 0.04);
 }
 
 .vazio {
-  padding: 36px 12px;
+  padding: 40px 12px;
   text-align: center;
   font-size: 14px;
   color: var(--texto-forte);
@@ -184,7 +209,7 @@ a.btn-acao:focus-visible {
 }
 
 .trabalho {
-  padding: 18px 0;
+  padding: 20px 0;
   border-bottom: 1px solid var(--borda-suave);
 }
 
@@ -204,32 +229,56 @@ a.btn-acao:focus-visible {
   flex: 1;
 }
 
+.topo-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 8px;
+}
+
+.quando {
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+.selo-versao {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--poco);
+  color: var(--texto);
+  font-size: 11px;
+  font-weight: 700;
+}
+
 .titulo {
-  margin: 0 0 4px;
-  font-size: 15px;
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 800;
+  color: var(--texto-forte);
+}
+
+.meta {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--texto-suave);
+}
+
+.meta b {
   font-weight: 700;
   color: var(--texto-forte);
 }
 
-.selo-versao {
-  margin-left: 8px;
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: var(--poco);
-  color: var(--texto-suave);
-  font-size: 11px;
-  font-weight: 600;
-  vertical-align: middle;
+.sep {
+  margin: 0 6px;
+  font-style: normal;
 }
 
 .detalhe {
   margin: 2px 0 0;
   font-size: 12px;
   color: var(--texto-suave);
-}
-
-.espera {
-  color: var(--ardosia);
 }
 
 .situacao {
@@ -246,23 +295,15 @@ a.btn-acao:focus-visible {
   color: var(--marinho);
   font: inherit;
   font-size: 12px;
-  font-weight: 600;
-  text-decoration: underline;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .link-conversa:hover {
-  color: var(--marinho-hover);
+  text-decoration: underline;
 }
 
-/* ---------- Lado direito: situação e ações ---------- */
-.lado {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 10px;
-}
-
+/* ---------- Ações ---------- */
 .acoes {
   display: flex;
   flex-wrap: wrap;
@@ -272,39 +313,30 @@ a.btn-acao:focus-visible {
 
 .btn-acao {
   display: inline-block;
-  padding: 7px 14px;
-  border: 1px solid var(--marinho-borda);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--marinho);
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--poco);
+  color: var(--texto);
   font: inherit;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
   cursor: pointer;
 }
 
 .btn-acao:hover:not(:disabled) {
-  background: var(--marinho-fundo);
+  background: var(--borda-suave);
 }
 
 .btn-acao.primario {
-  border-color: var(--marinho);
-  background: var(--marinho);
-  color: var(--sobre-marinho);
+  background: var(--marinho-fundo);
+  color: var(--marinho);
 }
 
 .btn-acao.primario:hover:not(:disabled) {
-  background: var(--marinho-hover);
-}
-
-.btn-acao.perigo {
-  border-color: var(--vermelho-borda);
-  color: var(--vermelho-texto);
-}
-
-.btn-acao.perigo:hover:not(:disabled) {
-  background: var(--vermelho-fundo);
+  background: var(--marinho);
+  color: var(--sobre-marinho);
 }
 
 .btn-acao:disabled {
@@ -315,25 +347,62 @@ a.btn-acao:focus-visible {
 .btn-acao:focus-visible,
 .btn-confirmar:focus-visible,
 .btn-cancelar:focus-visible,
-.link-conversa:focus-visible {
+.link-conversa:focus-visible,
+.escolha:focus-visible {
   outline: 2px solid var(--marinho);
   outline-offset: 2px;
 }
 
 /* ---------- Painel de avaliação ---------- */
 .painel {
-  margin-top: 14px;
+  margin-top: 16px;
   padding: 16px;
   border: 1px solid var(--borda-suave);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--poco);
+}
+
+.escolhas {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--superficie);
+}
+
+.escolha {
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--texto);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.escolha:hover:not(.ativa) {
+  background: var(--hover);
+}
+
+.escolha.ativa {
+  background: var(--marinho);
+  color: var(--sobre-marinho);
+}
+
+.escolha.perigo.ativa {
+  background: var(--vermelho);
+  color: #ffffff;
 }
 
 .painel label {
   display: block;
   margin-bottom: 6px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--texto-forte);
 }
 
@@ -342,16 +411,12 @@ a.btn-acao:focus-visible {
   width: 100%;
   padding: 10px 12px;
   border: 1px solid var(--borda);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--campo);
   color: var(--texto-forte);
   font: inherit;
   font-size: 13px;
   resize: vertical;
-}
-
-.painel textarea::placeholder {
-  color: var(--placeholder);
 }
 
 .painel textarea:focus {
@@ -381,7 +446,7 @@ a.btn-acao:focus-visible {
 .btn-confirmar {
   padding: 9px 16px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--marinho);
   color: var(--sobre-marinho);
   font: inherit;
@@ -410,7 +475,7 @@ a.btn-acao:focus-visible {
 .btn-cancelar {
   padding: 9px 16px;
   border: 1px solid var(--borda);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--campo);
   color: var(--texto);
   font: inherit;
@@ -423,18 +488,21 @@ a.btn-acao:focus-visible {
   background: var(--hover);
 }
 
-/* ---------- Telas pequenas ---------- */
 @media (max-width: 700px) {
   .cabecalho,
   .linha {
     flex-direction: column;
   }
 
-  .lado {
-    align-items: flex-start;
-  }
-
   .acoes {
     justify-content: flex-start;
+  }
+
+  h1 {
+    font-size: 26px;
+  }
+
+  .cartao {
+    padding: 4px 16px;
   }
 }

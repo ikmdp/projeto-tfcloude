@@ -1,25 +1,29 @@
 :host {
   display: block;
-  max-width: 760px;
+  width: 100%;
+  max-width: 1120px;
 }
 
 .secao {
   margin: 0 0 6px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--marinho);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--indigo-secao);
 }
 
 h1 {
   margin: 0 0 8px;
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 700;
+  color: var(--titulo-prototipo);
 }
 
 .subtitulo {
-  margin: 0 0 20px;
-  font-size: 12px;
+  margin: 0 0 22px;
+  font-size: 15px;
+  line-height: 1.5;
   color: var(--texto-suave);
 }
 
@@ -36,28 +40,30 @@ h1 {
 .exportar {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: 10px;
+  margin-bottom: 20px;
 }
 
 .btn-exportar {
-  padding: 9px 16px;
+  padding: 10px 18px;
   border: 1px solid var(--borda);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--texto);
-  font-family: inherit;
-  font-size: 11px;
+  border-radius: 10px;
+  background: var(--superficie);
+  color: var(--texto-forte);
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
 }
 
 .btn-exportar:hover:not(:disabled) {
-  color: var(--texto-forte);
-  border-color: var(--borda-forte);
+  border-color: var(--marinho);
+  background: var(--marinho-fundo);
+  color: var(--marinho);
 }
 
 .btn-exportar:disabled {
-  opacity: 0.4;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
@@ -67,59 +73,65 @@ h1 {
 }
 
 .aviso {
-  margin: 0 0 16px;
-  padding: 10px 14px;
-  border-radius: 8px;
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-radius: 10px;
   background: var(--verde-fundo);
   color: var(--verde-texto);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 /* ---------- Indicadores ---------- */
 .indicadores {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
 }
 
 .indicador {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 18px;
-  border-radius: 10px;
+  gap: 6px;
+  padding: 20px;
+  border: 1px solid var(--borda-suave);
+  border-radius: 12px;
   background: var(--superficie);
 }
 
 .valor {
-  font-size: 22px;
+  font-size: 28px;
   font-weight: 700;
+  line-height: 1.1;
   color: var(--marinho);
+  font-variant-numeric: tabular-nums;
 }
 
 .legenda {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
+  color: var(--texto-forte);
 }
 
 .dica-indicador {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--texto-suave);
 }
 
 /* ---------- Tabelas ---------- */
 .cartao {
-  margin-bottom: 16px;
-  padding: 20px;
-  border-radius: 10px;
+  margin-bottom: 20px;
+  padding: 24px;
+  border: 1px solid var(--borda-suave);
+  border-radius: 12px;
   background: var(--superficie);
 }
 
 h2 {
-  margin: 0 0 14px;
-  font-size: 12px;
+  margin: 0 0 16px;
+  font-size: 17px;
   font-weight: 700;
+  color: var(--texto-forte);
 }
 
 .rolagem {
@@ -128,34 +140,37 @@ h2 {
 
 table {
   width: 100%;
-  min-width: 520px;
+  min-width: 560px;
   border-collapse: collapse;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 th,
 td {
-  padding: 12px 10px;
+  padding: 12px 14px;
   text-align: left;
   font-weight: 400;
   border-bottom: 1px solid var(--borda-suave);
 }
 
 thead th {
-  font-size: 10px;
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--texto-suave);
 }
 
 tbody th,
 tfoot th {
   font-weight: 600;
+  color: var(--texto-forte);
 }
 
 tfoot th,
 tfoot td {
   border-bottom: none;
-  border-top: 1px solid var(--borda);
+  border-top: 2px solid var(--borda);
   font-weight: 700;
 }
 
@@ -171,13 +186,13 @@ td.num {
 .celula-barra {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .barra {
   flex: 1;
-  min-width: 60px;
-  height: 6px;
+  min-width: 80px;
+  height: 8px;
   overflow: hidden;
   border-radius: 999px;
   background: var(--poco);
@@ -191,15 +206,18 @@ td.num {
 }
 
 .celula-barra .num {
-  min-width: 18px;
+  min-width: 24px;
+  font-weight: 600;
   text-align: right;
 }
 
 /* ---------- Sem dados ---------- */
 .vazio {
-  padding: 40px 0;
+  padding: 48px 0;
   text-align: center;
-  font-size: 13px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--texto-forte);
 }
 
 .vazio p {
@@ -207,12 +225,14 @@ td.num {
 }
 
 .vazio .dica {
-  font-size: 11px;
+  font-size: 14px;
+  font-weight: 400;
   color: var(--texto-suave);
 }
 
 .erro-geral {
   margin: 0 0 12px;
-  font-size: 12px;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--vermelho-texto);
 }

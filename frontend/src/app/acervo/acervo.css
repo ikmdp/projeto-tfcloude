@@ -1,25 +1,30 @@
 :host {
   display: block;
-  max-width: 700px;
+  width: 100%;
+  max-width: 1160px;
 }
 
 .secao {
   margin: 0 0 6px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  color: var(--marinho);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--indigo-secao);
 }
 
 h1 {
   margin: 0 0 8px;
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 700;
+  color: var(--titulo-prototipo);
+  letter-spacing: -0.02em;
 }
 
 .subtitulo {
   margin: 0 0 24px;
-  font-size: 12px;
+  font-size: 15px;
+  line-height: 1.55;
   color: var(--texto-suave);
 }
 
@@ -36,22 +41,20 @@ h1 {
 /* ---------- Busca ---------- */
 .busca {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 14px;
 }
 
 .busca input {
   flex: 1;
   min-width: 0;
-  height: 40px;
-  padding: 0 14px;
-  box-sizing: border-box;
+  height: 44px;
+  padding: 0 16px;
   border: 1px solid var(--borda-suave);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--campo);
   color: var(--texto-forte);
-  font-family: inherit;
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .busca input::placeholder {
@@ -64,16 +67,16 @@ h1 {
 }
 
 .btn-buscar {
-  height: 40px;
+  height: 44px;
   padding: 0 24px;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--marinho);
   color: var(--sobre-marinho);
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
+  transition: background 0.15s;
 }
 
 .btn-buscar:hover {
@@ -82,7 +85,8 @@ h1 {
 
 .btn-buscar:focus-visible,
 .filtro:focus-visible,
-.btn-limpar:focus-visible {
+.btn-limpar:focus-visible,
+button.arquivo:focus-visible {
   outline: 2px solid var(--marinho);
   outline-offset: 2px;
 }
@@ -92,25 +96,28 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 }
 
 .filtro {
-  padding: 8px 18px;
-  border: none;
+  padding: 8px 16px;
+  border: 1px solid var(--borda-suave);
   border-radius: 999px;
-  background: var(--poco);
+  background: var(--superficie);
   color: var(--texto-suave);
-  font-family: inherit;
-  font-size: 10px;
+  font-size: 13px;
+  font-weight: 500;
   cursor: pointer;
+  transition: all 0.15s;
 }
 
 .filtro:hover {
   color: var(--texto-forte);
+  border-color: var(--borda-forte);
 }
 
 .filtro.ativo {
+  border-color: var(--marinho);
   background: var(--marinho);
   color: var(--sobre-marinho);
   font-weight: 600;
@@ -118,11 +125,10 @@ h1 {
 
 /* ---------- Lista ---------- */
 .cartao {
-  min-height: 270px;
-  padding: 12px 24px;
-  border-radius: 10px;
+  padding: 4px 24px;
+  border: 1px solid var(--borda-suave);
+  border-radius: 12px;
   background: var(--superficie);
-  box-sizing: border-box;
 }
 
 .lista {
@@ -135,8 +141,8 @@ h1 {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 16px;
-  padding: 18px 0;
+  gap: 20px;
+  padding: 16px 0;
 }
 
 .trabalho + .trabalho {
@@ -144,31 +150,54 @@ h1 {
 }
 
 .titulo {
-  margin: 0 0 6px;
-  font-size: 12px;
-  font-weight: 600;
+  margin: 0 0 4px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--texto-forte);
 }
 
 .detalhe {
   margin: 0;
-  font-size: 10px;
+  font-size: 13px;
+  line-height: 1.45;
   color: var(--texto-suave);
 }
 
-.arquivo {
+.detalhe + .detalhe {
+  margin-top: 2px;
+}
+
+.arquivo,
+button.arquivo {
   flex-shrink: 0;
-  padding: 7px 14px;
-  border-radius: 4px;
+  padding: 8px 16px;
+  border: 1px solid var(--marinho-borda);
+  border-radius: 8px;
   background: var(--marinho-fundo);
   color: var(--marinho);
-  font-size: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+button.arquivo:hover:not(:disabled) {
+  background: rgba(15, 76, 129, 0.16);
+}
+
+button.arquivo:disabled {
+  opacity: 0.6;
+  cursor: wait;
 }
 
 /* ---------- Sem resultado ---------- */
 .vazio {
-  padding: 56px 0;
+  padding: 44px 0;
   text-align: center;
-  font-size: 13px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--texto-forte);
 }
 
 .vazio p {
@@ -177,18 +206,19 @@ h1 {
 
 .vazio .dica {
   margin-bottom: 18px;
-  font-size: 11px;
+  font-size: 14px;
+  font-weight: 400;
   color: var(--texto-suave);
 }
 
 .btn-limpar {
-  padding: 8px 16px;
+  padding: 9px 18px;
   border: 1px solid var(--borda);
-  border-radius: 6px;
-  background: transparent;
+  border-radius: 8px;
+  background: var(--superficie);
   color: var(--texto);
-  font-family: inherit;
-  font-size: 11px;
+  font-size: 13px;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -198,28 +228,12 @@ h1 {
 }
 
 @media (max-width: 600px) {
+  .busca {
+    flex-direction: column;
+  }
+
   .trabalho {
     flex-direction: column;
     align-items: flex-start;
   }
-}
-button.arquivo {
-  border: none;
-  font-family: inherit;
-  font-size: 10px;
-  cursor: pointer;
-}
-
-button.arquivo:hover:not(:disabled) {
-  background: var(--marinho-fundo);
-}
-
-button.arquivo:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-button.arquivo:focus-visible {
-  outline: 2px solid var(--marinho);
-  outline-offset: 2px;
 }

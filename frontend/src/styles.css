@@ -1,46 +1,47 @@
 /* ============================================================
-   Paleta do TFCloud: tema claro
-   Para ajustar uma cor em todo o sistema, mude só aqui.
+   Paleta do TFCloud: tema claro (Protótipo Principal)
    ============================================================ */
 :root {
   color-scheme: light;
 
-  /* Azul marinho (Classic Blue) */
+  /* Azul marinho & Índigo do protótipo */
   --marinho: #0f4c81;
   --marinho-hover: #0b3d6b;
   --marinho-fundo: rgba(15, 76, 129, 0.1);
   --marinho-borda: rgba(15, 76, 129, 0.4);
   --sobre-marinho: #ffffff;
+  --indigo-secao: #4a4fd6;
+  --titulo-prototipo: #111827;
 
-  /* Fundos (SW 6358) */
-  --fundo: #f3efe4;
-  --superficie: #fbfaf6;
-  --lateral: #fbfaf6;
-  --poco: #ece8dc;
+  /* Fundos */
+  --fundo: #f8fafc;
+  --superficie: #ffffff;
+  --lateral: #ffffff;
+  --poco: #f1f5f9;
   --campo: #ffffff;
 
-  /* Textos (família do cinza azulado SW 9141, em tons que dão contraste) */
-  --texto-forte: #2b3644;
-  --texto: #3f4b5a;
-  --texto-suave: #566373;
-  --placeholder: #5f6c7b;
-  --ardosia: #6c7b8b;
+  /* Textos */
+  --texto-forte: #1e293b;
+  --texto: #334155;
+  --texto-suave: #64748b;
+  --placeholder: #94a3b8;
+  --ardosia: #64748b;
 
-  /* Bordas e passagem do mouse */
-  --borda-suave: rgba(63, 75, 90, 0.14);
-  --borda: rgba(63, 75, 90, 0.26);
-  --borda-forte: rgba(63, 75, 90, 0.5);
-  --hover: rgba(15, 76, 129, 0.07);
+  /* Bordas e hover */
+  --borda-suave: #e2e8f0;
+  --borda: #cbd5e1;
+  --borda-forte: #94a3b8;
+  --hover: rgba(15, 76, 129, 0.06);
 
   /* Estados */
   --ambar: #e0b84a;
   --ambar-texto: #7a5200;
-  --ambar-fundo: rgba(214, 160, 30, 0.2);
-  --ambar-borda: rgba(160, 110, 0, 0.5);
+  --ambar-fundo: rgba(214, 160, 30, 0.16);
+  --ambar-borda: rgba(160, 110, 0, 0.45);
 
   --verde: #237a33;
   --verde-texto: #1b6330;
-  --verde-fundo: rgba(35, 122, 51, 0.14);
+  --verde-fundo: rgba(35, 122, 51, 0.12);
 
   --vermelho: #b3261e;
   --vermelho-hover: #c73a31;
@@ -49,20 +50,66 @@
   --vermelho-borda: rgba(179, 38, 30, 0.45);
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   background: var(--fundo);
   color: var(--texto);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* Etiquetas coloridas da situação de um trabalho ou de uma conta */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+h1 {
+  color: var(--titulo-prototipo);
+  letter-spacing: -0.02em;
+}
+
+/* Rótulo superior de seção (COORDENAÇÃO, ACERVO, PROFESSOR) */
+.secao {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--indigo-secao);
+}
+
+.subtitulo {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--texto-suave);
+}
+
+/* Etiquetas coloridas em pílula */
 .etq {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   flex-shrink: 0;
-  padding: 5px 10px;
-  border-radius: 4px;
-  font-size: 11px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
   font-weight: 600;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
@@ -77,7 +124,7 @@ body {
 }
 
 .etq-publicacao {
-  background: rgba(86, 99, 115, 0.16);
+  background: rgba(86, 99, 115, 0.14);
   color: var(--texto);
 }
 
@@ -96,7 +143,6 @@ body {
   color: var(--texto-suave);
 }
 
-/* Campos preenchidos automaticamente pelo navegador mantêm o visual do sistema */
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
 input:-webkit-autofill:focus {

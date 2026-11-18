@@ -1,0 +1,183 @@
+<header class="cabecalho">
+  <p class="secao">GESTÃO ACADÊMICA</p>
+  <h1>Turmas &amp; Alunos</h1>
+  <p class="subtitulo">
+    Veja as turmas ativas e acompanhe o andamento do TCC de cada aluno. O status mostra os
+    trabalhos que você orienta ou enviou.
+  </p>
+</header>
+
+<div class="alternador" role="group" aria-label="Visualização">
+  <button
+    type="button"
+    class="opcao"
+    [class.ativa]="visao() === 'turmas'"
+    [attr.aria-pressed]="visao() === 'turmas'"
+    (click)="trocarVisao('turmas')"
+  >
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 8l10 5 10-5-10-5z" /><path d="m2 13 10 5 10-5" /></svg>
+    Turmas
+    <span class="contador">{{ turmas().length }}</span>
+  </button>
+  <button
+    type="button"
+    class="opcao"
+    [class.ativa]="visao() === 'alunos'"
+    [attr.aria-pressed]="visao() === 'alunos'"
+    (click)="trocarVisao('alunos')"
+  >
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20a7 7 0 0 1 14 0" /></svg>
+    Alunos
+    <span class="contador">{{ alunos().length }}</span>
+  </button>
+</div>
+
+@if (erro()) {
+  <section class="cartao">
+    <div class="vazio">
+      <p>{{ erro() }}</p>
+      <button type="button" class="btn-sec" (click)="carregar()">Tentar de novo</button>
+    </div>
+  </section>
+} @else if (carregando()) {
+  <section class="cartao"><div class="vazio"><p>Carregando...</p></div></section>
+} @else if (visao() === 'turmas') {
+  @if (turmas().length === 0) {
+    <section class="cartao">
+      <div class="vazio">
+        <p>Nenhuma turma cadastrada.</p>
+        <p class="dica">As turmas aparecem quando a coordenação cadastra os alunos.</p>
+      </div>
+    </section>
+  } @else {
+    <div class="grade-turmas">
+      @for (t of turmas(); track t.chave) {
+        <article class="turma">
+          <p class="turma-curso">{{ t.curso }}</p>
+          <h2 class="turma-nome">{{ t.turma }}</h2>
+          <p class="turma-qtd">{{ quantidade(t.alunos.length, 'aluno', 'alunos') }}</p>
+
+          <dl class="turma-numeros">
+            <div>
+              <dt>com trabalho</dt>
+              <dd>{{ t.comTrabalho }}</dd>
+            </div>
+            <div>
+              <dt>concluídos</dt>
+              <dd>{{ t.concluidos }}</dd>
+            </div>
+          </dl>
+
+          <button type="button" class="btn-sec" (click)="verAlunos(t)">Ver alunos</button>
+        </article>
+      }
+    </div>
+  }
+} @else {
+  <section class="cartao ferramentas">
+    <label class="so-leitor" for="busca-aluno">Buscar aluno</label>
+    <span class="busca">
+      <svg class="lupa" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+    <input
+      id="busca-aluno"
+      class="campo-busca"
+      type="search"
+      placeholder="Buscar aluno por nome..."
+      [ngModel]="busca()"
+      (ngModelChange)="busca.set($event)"
+      autocomplete="off"
+    />
+    </span>
+
+    <label class="so-leitor" for="filtro-turma">Filtrar por turma</label>
+    <select
+      id="filtro-turma"
+      class="campo-turma"
+      [ngModel]="turmaFiltro()"
+      (ngModelChange)="turmaFiltro.set($event)"
+    >
+      <option value="">Todas as turmas</option>
+      @for (t of turmas(); track t.chave) {
+        <option [value]="t.chave">{{ rotuloTurma(t) }}</option>
+      }
+    </select>
+  </section>
+
+  <section class="cartao tabela-cartao">
+    @if (linhas().length === 0) {
+      <div class="vazio">
+        <p>Nenhum aluno encontrado.</p>
+        @if (busca() || turmaFiltro()) {
+          <button type="button" class="btn-sec" (click)="limparFiltros()">Limpar filtros</button>
+        }
+      </div>
+    } @else {
+      <div class="rolagem">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th scope="col">Aluno</th>
+              <th scope="col">Curso / Turma</th>
+              <th scope="col">Status do TCC</th>
+              <th scope="col" class="col-acoes">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (l of linhas(); track l.aluno.id) {
+              <tr>
+                <td>
+                  <div class="pessoa">
+                    <span class="avatar" aria-hidden="true">{{ l.inicial }}</span>
+                    <span class="nome-bloco">
+                      <span class="nome">{{ l.aluno.nome }}</span>
+                      <span class="ativo">Ativo</span>
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  <span class="curso">{{ l.aluno.curso ?? 'Sem curso' }}</span>
+                  <span class="selo-turma">{{ l.aluno.turma ?? '-' }}</span>
+                </td>
+                <td>
+                  <span [class]="'etq ' + l.classe">{{ l.rotulo }}</span>
+                </td>
+                <td class="col-acoes">
+                  <button
+                    type="button"
+                    class="link-detalhes"
+                    [attr.aria-expanded]="expandidoId() === l.aluno.id"
+                    (click)="alternar(l.aluno.id)"
+                  >
+                    {{ expandidoId() === l.aluno.id ? 'Ocultar' : 'Detalhes' }}
+                  </button>
+                </td>
+              </tr>
+
+              @if (expandidoId() === l.aluno.id) {
+                <tr class="linha-detalhe">
+                  <td colspan="4">
+                    @if (l.trabalhos.length === 0) {
+                      <p class="sem-trabalho">Este aluno ainda não tem trabalhos enviados.</p>
+                    } @else {
+                      <ul class="trabalhos-aluno">
+                        @for (t of l.trabalhos; track t.id) {
+                          <li>
+                            <div>
+                              <p class="trabalho-titulo">{{ t.titulo }}</p>
+                              <p class="trabalho-meta">{{ quando(t) }}</p>
+                            </div>
+                            <span [class]="'etq ' + classe(t.status)">{{ rotuloStatus(t.status) }}</span>
+                          </li>
+                        }
+                      </ul>
+                    }
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+}
