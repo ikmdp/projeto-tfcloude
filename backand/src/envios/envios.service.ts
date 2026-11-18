@@ -9,6 +9,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { CursosService } from '../cursos/cursos.service.js';
 import { Usuario } from '../usuarios/usuario.entity.js';
+import { AnaliseIaService } from './analise-ia.services.js';
 import { ArmazenamentoService } from './armazenamento.service.js';
 import { Comentario } from './comentario.entity.js';
 import type { Decisao, StatusEnvio, TipoComentario, TipoEvento } from './constantes.js';
@@ -84,7 +85,7 @@ function paraResumo(e: Envio) {
     orientadorId: e.orientadorId,
     orientador: e.orientadorNome,
     criadoPor: e.criadoPorNome,
-        criadoPorId: e.criadoPorId,
+    criadoPorId: e.criadoPorId,
     palavrasChave: e.palavrasChave,
     status: e.status,
     versao: e.versao,
@@ -93,6 +94,7 @@ function paraResumo(e: Envio) {
     ultimoEnvioEm: e.ultimoEnvioEm,
     publicadoEm: e.publicadoEm,
     atualizadoEm: e.atualizadoEm,
+    analiseIa: e.analiseIa ?? null,
   };
 }
 
@@ -132,6 +134,7 @@ export class EnviosService {
     @InjectRepository(Usuario) private readonly usuarios: Repository<Usuario>,
     private readonly arquivos: ArmazenamentoService,
     private readonly cursos: CursosService,
+    private readonly ia: AnaliseIaService,
   ) {}
 
   // ---------- Quem pode o quê ----------
@@ -200,6 +203,8 @@ export class EnviosService {
           revisao: 0,
         }),
       );
+
+      await this.executarAnaliseSilenciosa(criado.id);
       return await this.detalhe(usuario, criado.id);
     } catch (erro) {
       // Não deixa PDF solto no disco se o registro não foi criado
@@ -249,6 +254,7 @@ export class EnviosService {
 
     // O PDF antigo só some depois que o novo foi aceito
     await this.arquivos.remover(chaveAntiga);
+    await this.executarAnaliseSilenciosa(id);
     return this.detalhe(usuario, id);
   }
 
@@ -285,6 +291,17 @@ export class EnviosService {
     if (dto.comentario) {
       await this.salvarComentario(id, usuario, destino.comentario, dto.comentario);
     }
+    return this.detalhe(usuario, id);
+  }
+
+  async analisarIa(usuario: Usuario, id: string) {
+    const envio = await this.obterOuFalhar(id);
+    const ehAdmin = usuario.papel === 'admin';
+    const ehOrientador = usuario.papel === 'professor' && envio.orientadorId === usuario.id;
+
+    if (!ehAdmin && !ehOrientador) throw new NotFoundException('Trabalho não encontrado.');
+
+    await this.executarAnaliseSilenciosa(id, true);
     return this.detalhe(usuario, id);
   }
 
@@ -457,6 +474,30 @@ export class EnviosService {
   }
 
   // ---------- Internos ----------
+
+  private async executarAnaliseSilenciosa(id: string, lancarErro = false): Promise<void> {
+    try {
+      const envio = await this.obterOuFalhar(id);
+      const { stream } = await this.arquivos.abrir(envio.arquivoChave);
+      const texto = await this.ia.extrairTextoDeStream(stream);
+
+      const publicados = await this.repo.find({ where: { status: 'Publicado' } });
+      const acervo = publicados
+        .filter((p) => p.id !== id && p.textoExtraido)
+        .map((p) => ({
+          id: p.id,
+          titulo: p.titulo,
+          autor: juntarAlunos(p.alunosNomes),
+          ano: new Date(p.publicadoEm ?? p.enviadoEm).getFullYear(),
+          textoExtraido: p.textoExtraido!,
+        }));
+
+      const analiseIa = await this.ia.analisarTexto(texto, acervo);
+      await this.repo.update({ id }, { textoExtraido: texto, analiseIa });
+    } catch (erro) {
+      if (lancarErro) throw erro;
+    }
+  }
 
   private async obterOuFalhar(id: string): Promise<Envio> {
     const envio = await this.repo.findOne({ where: { id } });

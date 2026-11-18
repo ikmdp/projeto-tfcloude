@@ -7,6 +7,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import type { StatusEnvio, TipoEvento } from './constantes.js';
+import type { ResultadoAnaliseIA } from './analise-ia.services.js';
 
 export interface EventoEnvio {
   tipo: TipoEvento;
@@ -95,6 +96,12 @@ export class Envio {
   // Sobe a cada alteração: impede que duas pessoas sobrescrevam uma à outra
   @Column({ type: 'integer', default: 0 })
   revisao: number;
+
+  @Column({ type: 'text', nullable: true })
+  textoExtraido: string | null;
+
+  @Column({ type: 'simple-json', nullable: true })
+  analiseIa: ResultadoAnaliseIA | null;
 
   @CreateDateColumn()
   enviadoEm: Date;

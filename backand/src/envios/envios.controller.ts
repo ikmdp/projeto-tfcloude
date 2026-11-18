@@ -142,6 +142,19 @@ export class EnviosController {
     return envio;
   }
 
+  @Papeis('professor', 'admin')
+  @HttpCode(200)
+  @Post(':id/analisar-ia')
+  async analisarIa(@UsuarioAtual() usuario: Usuario, @Param('id', ParseUUIDPipe) id: string) {
+    const envio = await this.envios.analisarIa(usuario, id);
+    await this.atividades.registrar(
+      usuario.nome,
+      'Análise automática por IA executada',
+      `${envio.titulo} · ${envio.autor}`,
+    );
+    return envio;
+  }
+
   @Papeis('aluno', 'professor', 'admin')
   @Throttle({ default: { limit: 30, ttl: 60000 } })
   @Post(':id/comentarios')
