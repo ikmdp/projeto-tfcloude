@@ -115,6 +115,13 @@
           }
 
           @if (painelId() === t.id) {
+            <app-revisao-ia
+              [analise]="obterAnaliseIa(t)"
+              [carregando]="analisandoId() === t.id"
+              (solicitarReanalise)="reanalisarIa(t)"
+              (incluirNoComentario)="incluirComentarioIa($event)"
+            />
+
             <div class="painel">
               <label [attr.for]="'comentario-' + t.id">{{ tituloPainel() }}</label>
               <textarea

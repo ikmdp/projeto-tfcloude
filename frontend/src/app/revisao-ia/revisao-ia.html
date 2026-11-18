@@ -1,0 +1,163 @@
+<section class="ia-box" aria-label="Revisão automática por Inteligência Artificial">
+  <div class="ia-topo">
+    <div class="ia-titulo-grupo">
+      <span class="ia-icone" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z" />
+        </svg>
+      </span>
+      <span class="ia-titulo">Revisão automática por IA (Ortografia e Plágio)</span>
+    </div>
+
+    <div class="ia-badges">
+      @if (carregando) {
+        <span class="ia-pill ia-pill-neutro">Analisando PDF...</span>
+      } @else if (analise) {
+        <span class="ia-pill" [class.ia-pill-ambar]="totalOrtografia > 0" [class.ia-pill-verde]="totalOrtografia === 0">
+          {{ totalOrtografia === 0 ? 'Sem erros ortográficos' : totalOrtografia + ' erro(s) ortográfico(s)' }}
+        </span>
+
+        <span
+          class="ia-pill"
+          [class.ia-pill-vermelho]="analise.similaridadePercentual >= 20"
+          [class.ia-pill-ambar]="analise.similaridadePercentual > 0 && analise.similaridadePercentual < 20"
+          [class.ia-pill-verde]="analise.similaridadePercentual === 0"
+        >
+          {{
+            analise.similaridadePercentual === 0
+              ? '100% original'
+              : analise.similaridadePercentual + '% de similaridade'
+          }}
+        </span>
+
+        <button type="button" class="btn-reanalisar" (click)="solicitarReanalise.emit()">
+          Reanalisar
+        </button>
+      } @else {
+        <button type="button" class="btn-analisar" (click)="solicitarReanalise.emit()">
+          Executar verificação IA
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (analise && !carregando) {
+    <div class="ia-tabs" role="tablist">
+      <button
+        type="button"
+        role="tab"
+        class="ia-tab"
+        [class.ativa]="abaAtiva() === 'ortografia'"
+        [attr.aria-selected]="abaAtiva() === 'ortografia'"
+        (click)="abaAtiva.set('ortografia')"
+      >
+        Ortografia e Gramática ({{ totalOrtografia }})
+      </button>
+
+      <button
+        type="button"
+        role="tab"
+        class="ia-tab"
+        [class.ativa]="abaAtiva() === 'plagio'"
+        [attr.aria-selected]="abaAtiva() === 'plagio'"
+        (click)="abaAtiva.set('plagio')"
+      >
+        Originalidade / Plágio ({{ analise.similaridadePercentual }}%)
+      </button>
+    </div>
+
+    @if (abaAtiva() === 'ortografia') {
+      @if (totalOrtografia === 0) {
+        <div class="ia-ok">
+          Nenhum erro ortográfico ou gramatical detectado na revisão automática.
+        </div>
+      } @else {
+        <div class="ia-lista">
+          @for (e of analise.ortografia; track e.id) {
+            <div class="ia-item">
+              <div class="ia-item-conteudo">
+                <div class="ia-item-meta">
+                  <span class="ia-tag-pag">Pág. {{ e.pagina }}</span>
+                  <span class="ia-tag-cat">{{ e.categoria }}</span>
+                </div>
+                <p class="ia-diff">
+                  <span class="ia-errado">{{ e.errado }}</span>
+                  <span class="ia-seta">→</span>
+                  <span class="ia-correto">{{ e.correto }}</span>
+                </p>
+                <p class="ia-explicacao">{{ e.explicacao }}</p>
+              </div>
+
+              <button
+                type="button"
+                class="btn-incluir"
+                [class.incluido]="incluidos()[e.id]"
+                (click)="incluirErro(e)"
+              >
+                {{ incluidos()[e.id] ? '✓ Incluído' : '+ Incluir no comentário' }}
+              </button>
+            </div>
+          }
+        </div>
+      }
+    } @else {
+      <div class="orig-resumo">
+        <div class="orig-topo">
+          <span>Índice de originalidade do documento</span>
+          <strong
+            [class.texto-vermelho]="analise.similaridadePercentual >= 20"
+            [class.texto-verde]="analise.similaridadePercentual < 20"
+          >
+            {{ originalidadePercentual }}% original
+          </strong>
+        </div>
+        <div class="orig-barra">
+          <div
+            class="orig-progresso"
+            [class.alerta]="analise.similaridadePercentual >= 20"
+            [style.width.%]="originalidadePercentual"
+          ></div>
+        </div>
+      </div>
+
+      @if (totalPlagio === 0) {
+        <div class="ia-ok">
+          Nenhuma correspondência suspeita encontrada no acervo ou em fontes externas.
+        </div>
+      } @else {
+        <div class="ia-lista">
+          @for (p of analise.plagio; track p.id) {
+            <div class="ia-item">
+              <div class="ia-item-conteudo">
+                <div class="ia-item-meta">
+                  <span class="ia-tag-pag">Pág. {{ p.pagina }}</span>
+                  <span class="ia-tag-sim">{{ p.percentual }}% similar</span>
+                  <span class="ia-tag-fonte">{{ p.tipo }} · {{ p.fonte }}</span>
+                </div>
+                <blockquote class="ia-trecho">"{{ p.trecho }}"</blockquote>
+              </div>
+
+              <button
+                type="button"
+                class="btn-incluir"
+                [class.incluido]="incluidos()[p.id]"
+                (click)="incluirPlagio(p)"
+              >
+                {{ incluidos()[p.id] ? '✓ Incluído' : '+ Incluir no comentário' }}
+              </button>
+            </div>
+          }
+        </div>
+      }
+    }
+
+    @if (totalOrtografia > 0 || totalPlagio > 0) {
+      <div class="ia-rodape">
+        <span>Clique para enviar os apontamentos ao campo de comentário da avaliação.</span>
+        <button type="button" class="btn-incluir-todos" (click)="incluirTodos()">
+          Incluir todos no comentário
+        </button>
+      </div>
+    }
+  }
+</section>

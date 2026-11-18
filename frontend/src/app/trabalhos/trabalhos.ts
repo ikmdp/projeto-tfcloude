@@ -3,12 +3,13 @@ import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Conversa } from '../conversa/conversa';
+import { ResultadoAnaliseIA, RevisaoIaComponent } from '../revisao-ia/revisao-ia';
 import { classeStatus, descreverQuando } from '../servicos/apresentacao';
 import { DecisaoTrabalho, EnviosApi, StatusTrabalho, Trabalho } from '../servicos/envios-api';
 import { mensagemErro } from '../servicos/erros';
 import { Sessao } from '../servicos/sessao';
 
-type Aba = 'avaliar' | 'correcao' | 'andamento' | 'concluidos';
+type Aba = 'todos' | 'avaliar' | 'correcao' | 'andamento' | 'concluidos';
 
 interface DefinicaoAba {
   id: Aba;
@@ -25,7 +26,7 @@ const OBRIGATORIOS: DecisaoTrabalho[] = ['correcao', 'reprovar'];
 
 @Component({
   selector: 'app-trabalhos',
-  imports: [FormsModule, RouterLink, Conversa],
+  imports: [FormsModule, RouterLink, Conversa, RevisaoIaComponent],
   templateUrl: './trabalhos.html',
   styleUrls: ['./trabalhos.css'],
 })
@@ -42,16 +43,21 @@ export class Trabalhos implements OnInit {
 
   readonly abas: DefinicaoAba[] = this.ehProfessor
     ? [
+        { id: 'todos', rotulo: 'Todos' },
         { id: 'avaliar', rotulo: 'Para avaliar' },
         { id: 'correcao', rotulo: 'Em correção' },
         { id: 'andamento', rotulo: 'Em andamento' },
         { id: 'concluidos', rotulo: 'Concluídos' },
       ]
     : [
+        { id: 'todos', rotulo: 'Todos' },
         { id: 'correcao', rotulo: 'Em correção' },
         { id: 'andamento', rotulo: 'Em andamento' },
         { id: 'concluidos', rotulo: 'Concluídos' },
       ];
+
+  /** Os cartões de resumo mostram só as etapas, sem o "Todos". */
+  readonly resumo = this.abas.filter((a) => a.id !== 'todos');
 
   todos = signal<Trabalho[]>([]);
   carregando = signal(true);
@@ -59,12 +65,15 @@ export class Trabalhos implements OnInit {
   aviso = signal('');
   baixandoId = signal<string | null>(null);
   conversaId = signal<string | null>(null);
+  analisandoId = signal<string | null>(null);
+  analisesExtras = signal<Record<string, ResultadoAnaliseIA | null>>({});
 
   private escolhida = signal<Aba | null>(null);
 
   grupos = computed<Record<Aba, Trabalho[]>>(() => {
     const todos = this.todos();
     return {
+      todos,
       avaliar: todos.filter((t) => this.podeAvaliar(t)),
       correcao: todos.filter((t) => t.status === 'Correção solicitada'),
       andamento: todos.filter(
@@ -76,13 +85,8 @@ export class Trabalhos implements OnInit {
     };
   });
 
-  /** Enquanto a pessoa não escolhe, abre a primeira aba que tem trabalhos. */
-  aba = computed<Aba>(
-    () =>
-      this.escolhida() ??
-      this.abas.find((a) => this.grupos()[a.id].length > 0)?.id ??
-      this.abas[0].id,
-  );
+  /** Abre em "Todos", como no protótipo. */
+  aba = computed<Aba>(() => this.escolhida() ?? 'todos');
 
   lista = computed(() => this.grupos()[this.aba()]);
 
@@ -160,6 +164,13 @@ export class Trabalhos implements OnInit {
 
   vazio(): { titulo: string; dica: string } {
     switch (this.aba()) {
+      case 'todos':
+        return {
+          titulo: 'Nenhum trabalho ainda.',
+          dica: this.ehProfessor
+            ? 'Os trabalhos dos seus orientandos e os que você enviar aparecem aqui.'
+            : 'Use "Enviar trabalho" para começar.',
+        };
       case 'avaliar':
         return {
           titulo: 'Nenhum trabalho esperando a sua avaliação.',
@@ -214,6 +225,39 @@ export class Trabalhos implements OnInit {
     }
   }
 
+  // ---------- Revisão automática por IA ----------
+  obterAnaliseIa(t: Trabalho): ResultadoAnaliseIA | null {
+    if (t.id in this.analisesExtras()) {
+      return this.analisesExtras()[t.id];
+    }
+    return t.analiseIa ?? null;
+  }
+
+  async reanalisarIa(t: Trabalho) {
+    if (this.analisandoId()) return;
+    this.analisandoId.set(t.id);
+    this.erroPainel.set('');
+
+    try {
+      const atualizado = await this.api.analisarIa(t.id);
+      this.analisesExtras.update((mapa) => ({
+        ...mapa,
+        [t.id]: atualizado.analiseIa ?? null,
+      }));
+    } catch (erro) {
+      this.erroPainel.set(mensagemErro(erro, 'Não foi possível executar a revisão por IA.'));
+    } finally {
+      this.analisandoId.set(null);
+    }
+  }
+
+  incluirComentarioIa(texto: string) {
+    this.painelAcao.set('correcao');
+    this.erroPainel.set('');
+    const atual = this.comentario.trim();
+    this.comentario = atual ? `${atual}\n${texto}` : texto;
+  }
+
   // ---------- Avaliação (professor) ----------
   abrirPainel(t: Trabalho, acao: DecisaoTrabalho) {
     this.conversaId.set(null);
@@ -226,6 +270,11 @@ export class Trabalhos implements OnInit {
   cancelarPainel() {
     this.painelId.set(null);
     this.comentario = '';
+    this.erroPainel.set('');
+  }
+
+  escolherAcao(acao: DecisaoTrabalho) {
+    this.painelAcao.set(acao);
     this.erroPainel.set('');
   }
 

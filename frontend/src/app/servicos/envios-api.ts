@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { API_URL } from '../config';
+import type { ResultadoAnaliseIA } from '../revisao-ia/revisao-ia';
 import { nomeDoCabecalho, salvarArquivo } from './download';
 
 export type StatusTrabalho =
@@ -26,7 +27,7 @@ export interface Trabalho {
   orientadorId: string;
   orientador: string;
   criadoPor: string;
-    criadoPorId: string;
+  criadoPorId: string;
   palavrasChave: string[];
   status: StatusTrabalho;
   versao: number;
@@ -35,6 +36,7 @@ export interface Trabalho {
   ultimoEnvioEm: string;
   publicadoEm: string | null;
   atualizadoEm: string;
+  analiseIa?: ResultadoAnaliseIA | null;
 }
 
 export interface EventoHistorico {
@@ -108,6 +110,12 @@ export class EnviosApi {
     );
   }
 
+  analisarIa(id: string): Promise<TrabalhoDetalhe> {
+    return firstValueFrom(
+      this.http.post<TrabalhoDetalhe>(`${API_URL}/envios/${id}/analisar-ia`, {}),
+    );
+  }
+
   comentar(id: string, texto: string): Promise<ComentarioTrabalho> {
     return firstValueFrom(
       this.http.post<ComentarioTrabalho>(`${API_URL}/envios/${id}/comentarios`, { texto }),
@@ -135,7 +143,8 @@ export class EnviosApi {
   alunosOpcoes(): Promise<AlunoOpcao[]> {
     return firstValueFrom(this.http.get<AlunoOpcao[]>(`${API_URL}/alunos/opcoes`));
   }
-    /** Trabalhos em que a pessoa é autora, orientadora ou quem enviou. */
+
+  /** Trabalhos em que a pessoa é autora, orientadora ou quem enviou. */
   meus(): Promise<Trabalho[]> {
     return firstValueFrom(this.http.get<Trabalho[]>(`${API_URL}/envios/meus`));
   }

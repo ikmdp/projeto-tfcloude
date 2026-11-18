@@ -18,8 +18,8 @@
 }
 
 <div class="resumo">
-  @for (a of abas; track a.id) {
-    <div class="resumo-item">
+  @for (a of resumo; track a.id) {
+    <div class="resumo-item" [attr.data-aba]="a.id">
       <p class="numero">{{ grupos()[a.id].length }}</p>
       <p class="resumo-rotulo">{{ a.rotulo.toLowerCase() }}</p>
     </div>
@@ -31,6 +31,7 @@
     <button
       type="button"
       class="aba"
+      [attr.data-aba]="a.id"
       [class.ativa]="aba() === a.id"
       [attr.aria-pressed]="aba() === a.id"
       (click)="escolher(a.id)"
@@ -60,15 +61,22 @@
         <li class="trabalho">
           <div class="linha">
             <div class="info">
-              <p class="titulo">
-                {{ t.titulo }}
+              <p class="topo-item">
+                <span [class]="'etq ' + classe(t.status)">{{ t.status }}</span>
+                <span class="quando">{{ quando(t) }}</span>
                 @if (t.versao > 1) {
                   <span class="selo-versao">Versão {{ t.versao }}</span>
                 }
               </p>
-              <p class="detalhe">{{ detalhe(t) }}</p>
-              <p class="detalhe">{{ responsaveis(t) }}</p>
-              <p class="detalhe espera">{{ quando(t) }}</p>
+              <p class="titulo">{{ t.titulo }}</p>
+              <p class="meta">
+                <span>Autor:</span> <b>{{ t.autor }}</b>
+                <i class="sep">•</i>
+                <span>Turma:</span> <b>{{ t.curso }} {{ t.turma }}</b>
+                <i class="sep">•</i>
+                <span>Orientador:</span> <b>{{ t.orientador }}</b>
+              </p>
+              <p class="detalhe">Enviado por: {{ t.criadoPor }}</p>
               <p class="situacao">{{ situacao(t) }}</p>
               <button
                 type="button"
@@ -80,37 +88,32 @@
               </button>
             </div>
 
-            <div class="lado">
-              <span [class]="'etq ' + classe(t.status)">{{ t.status }}</span>
-
-              <div class="acoes">
+            <div class="acoes">
+              @if (podeAvaliar(t)) {
                 <button
                   type="button"
-                  class="btn-acao"
-                  [disabled]="baixandoId() === t.id"
-                  (click)="baixar(t)"
+                  class="btn-acao primario"
+                  [attr.aria-expanded]="painelId() === t.id"
+                  (click)="painelId() === t.id ? cancelarPainel() : abrirPainel(t, 'aprovar')"
                 >
-                  {{ baixandoId() === t.id ? 'Baixando...' : 'Ler PDF' }}
+                  Avaliar
                 </button>
+              }
 
-                @if (podeAvaliar(t)) {
-                  <button type="button" class="btn-acao primario" (click)="abrirPainel(t, 'aprovar')">
-                    Aprovar
-                  </button>
-                  <button type="button" class="btn-acao" (click)="abrirPainel(t, 'correcao')">
-                    Pedir correção
-                  </button>
-                  <button type="button" class="btn-acao perigo" (click)="abrirPainel(t, 'reprovar')">
-                    Reprovar
-                  </button>
-                }
+              @if (podeCorrigir(t)) {
+                <a class="btn-acao primario" [routerLink]="base + '/corrigir/' + t.id">
+                  Corrigir e reenviar
+                </a>
+              }
 
-                @if (podeCorrigir(t)) {
-                  <a class="btn-acao primario" [routerLink]="base + '/corrigir/' + t.id">
-                    Corrigir e reenviar
-                  </a>
-                }
-              </div>
+              <button
+                type="button"
+                class="btn-acao"
+                [disabled]="baixandoId() === t.id"
+                (click)="baixar(t)"
+              >
+                {{ baixandoId() === t.id ? 'Baixando...' : 'Ver PDF' }}
+              </button>
             </div>
           </div>
 
@@ -119,7 +122,44 @@
           }
 
           @if (painelId() === t.id) {
+            <app-revisao-ia
+              [analise]="obterAnaliseIa(t)"
+              [carregando]="analisandoId() === t.id"
+              (solicitarReanalise)="reanalisarIa(t)"
+              (incluirNoComentario)="incluirComentarioIa($event)"
+            />
+
             <div class="painel">
+              <div class="escolhas" role="group" aria-label="Decisão">
+                <button
+                  type="button"
+                  class="escolha"
+                  [class.ativa]="painelAcao() === 'aprovar'"
+                  [attr.aria-pressed]="painelAcao() === 'aprovar'"
+                  (click)="escolherAcao('aprovar')"
+                >
+                  Aprovar
+                </button>
+                <button
+                  type="button"
+                  class="escolha"
+                  [class.ativa]="painelAcao() === 'correcao'"
+                  [attr.aria-pressed]="painelAcao() === 'correcao'"
+                  (click)="escolherAcao('correcao')"
+                >
+                  Pedir correção
+                </button>
+                <button
+                  type="button"
+                  class="escolha perigo"
+                  [class.ativa]="painelAcao() === 'reprovar'"
+                  [attr.aria-pressed]="painelAcao() === 'reprovar'"
+                  (click)="escolherAcao('reprovar')"
+                >
+                  Reprovar
+                </button>
+              </div>
+
               <label [attr.for]="'comentario-' + t.id">{{ tituloPainel() }}</label>
               <textarea
                 [id]="'comentario-' + t.id"

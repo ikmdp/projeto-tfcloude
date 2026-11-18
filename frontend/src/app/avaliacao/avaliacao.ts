@@ -2,6 +2,7 @@ import { Component, OnInit, PLATFORM_ID, computed, inject, signal } from '@angul
 import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Conversa } from '../conversa/conversa';
+import { ResultadoAnaliseIA, RevisaoIaComponent } from '../revisao-ia/revisao-ia';
 import { classeStatus, descreverQuando } from '../servicos/apresentacao';
 import { ContadorFila } from '../servicos/contador-fila';
 import { DecisaoTrabalho, EnviosApi, Trabalho } from '../servicos/envios-api';
@@ -13,7 +14,7 @@ const OBRIGATORIOS: DecisaoTrabalho[] = ['correcao', 'reprovar'];
 
 @Component({
   selector: 'app-avaliacao',
-  imports: [FormsModule, Conversa],
+  imports: [FormsModule, Conversa, RevisaoIaComponent],
   templateUrl: './avaliacao.html',
   styleUrl: './avaliacao.css',
 })
@@ -34,6 +35,8 @@ export class Avaliacao implements OnInit {
   aviso = signal('');
   baixandoId = signal<string | null>(null);
   conversaId = signal<string | null>(null);
+  analisandoId = signal<string | null>(null);
+  analisesExtras = signal<Record<string, ResultadoAnaliseIA | null>>({});
 
   // Painel de decisão
   painelId = signal<string | null>(null);
@@ -100,6 +103,39 @@ export class Avaliacao implements OnInit {
     } finally {
       this.baixandoId.set(null);
     }
+  }
+
+  // ---------- Revisão automática por IA ----------
+  obterAnaliseIa(t: Trabalho): ResultadoAnaliseIA | null {
+    if (t.id in this.analisesExtras()) {
+      return this.analisesExtras()[t.id];
+    }
+    return t.analiseIa ?? null;
+  }
+
+  async reanalisarIa(t: Trabalho) {
+    if (this.analisandoId()) return;
+    this.analisandoId.set(t.id);
+    this.erroPainel.set('');
+
+    try {
+      const atualizado = await this.api.analisarIa(t.id);
+      this.analisesExtras.update((mapa) => ({
+        ...mapa,
+        [t.id]: atualizado.analiseIa ?? null,
+      }));
+    } catch (erro) {
+      this.erroPainel.set(mensagemErro(erro, 'Não foi possível executar a revisão por IA.'));
+    } finally {
+      this.analisandoId.set(null);
+    }
+  }
+
+  incluirComentarioIa(texto: string) {
+    this.painelAcao.set('correcao');
+    this.erroPainel.set('');
+    const atual = this.comentario.trim();
+    this.comentario = atual ? `${atual}\n${texto}` : texto;
   }
 
   // ---------- Decisão ----------
