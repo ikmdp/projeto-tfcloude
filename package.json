@@ -1,0 +1,24 @@
+{
+  "name": "projeto-tfcloude",
+  "version": "1.0.0",
+  "description": "Sistema web para **enviar, avaliar, publicar e consultar** os Trabalhos Finais de Curso (TFC) de uma escola técnica. Substitui o arquivo físico em armários por um acervo digital seguro e fácil de pesquisar.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently -n BACK,FRONT -c green,cyan \"npm rub start:dev --prefix backand\" \"npm start --prefix frontend\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ikmdp/projeto-tfcloude.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ikmdp/projeto-tfcloude/issues"
+  },
+  "homepage": "https://github.com/ikmdp/projeto-tfcloude#readme",
+  "devDependencies": {
+    "concurrently": "^10.0.7"
+  }
+}
