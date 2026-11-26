@@ -4,7 +4,7 @@
   "description": "Sistema web para **enviar, avaliar, publicar e consultar** os Trabalhos Finais de Curso (TFC) de uma escola técnica. Substitui o arquivo físico em armários por um acervo digital seguro e fácil de pesquisar.",
   "main": "index.js",
   "scripts": {
-    "dev": "concurrently -n BACK,FRONT -c green,cyan \"npm rub start:dev --prefix backand\" \"npm start --prefix frontend\""
+    "dev": "concurrently -n BACK,FRONT -c green,cyan \"npm run start:dev --prefix backand\" \"npm start --prefix frontend\""
   },
   "repository": {
     "type": "git",
